@@ -1,0 +1,1026 @@
+.aacps-wrap {
+    max-width: 1280px;
+}
+
+.aacps-status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.aacps-status-card,
+.aacps-card {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+}
+
+.aacps-status-card {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.aacps-card {
+    padding: 20px;
+    margin: 18px 0;
+}
+
+.aacps-card h2 {
+    margin-top: 0;
+}
+
+.aacps-badge {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.aacps-badge.is-ok {
+    background: #edfaef;
+    color: #116329;
+}
+
+.aacps-badge.is-error {
+    background: #fcf0f1;
+    color: #8a2424;
+}
+
+.aacps-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f1;
+}
+
+.aacps-check:last-child {
+    border-bottom: 0;
+}
+
+.aacps-check input {
+    margin-top: 3px;
+}
+
+.aacps-check span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.aacps-check small,
+.aacps-services small {
+    color: #646970;
+}
+
+.aacps-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 420px;
+    margin: 14px 0;
+    font-weight: 600;
+}
+
+.aacps-field input,
+.aacps-field select {
+    min-height: 38px;
+}
+
+.aacps-inline-fields {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.aacps-inline-fields .aacps-field {
+    min-width: 180px;
+}
+
+.aacps-services {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.aacps-services label {
+    padding: 10px 12px;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    background: #f9f9f9;
+}
+
+.aacps-tools,
+.aacps-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.aacps-card-heading {
+    justify-content: space-between;
+}
+
+.aacps-card-heading h2 {
+    margin-bottom: 0;
+}
+
+.aacps-action-form {
+    display: inline-block;
+    margin: 0;
+}
+
+.aacps-table-wrap {
+    overflow-x: auto;
+    margin-top: 16px;
+}
+
+.aacps-table-wrap table {
+    min-width: 980px;
+}
+
+
+/* Keep activity logs readable even when an integration returns a long message. */
+.aacps-table-wrap table {
+    table-layout: fixed;
+    width: 100%;
+}
+
+.aacps-table-wrap th:nth-child(1),
+.aacps-table-wrap td:nth-child(1) { width: 120px; }
+
+.aacps-table-wrap th:nth-child(2),
+.aacps-table-wrap td:nth-child(2) { width: 150px; }
+
+.aacps-table-wrap th:nth-child(3),
+.aacps-table-wrap td:nth-child(3),
+.aacps-table-wrap th:nth-child(4),
+.aacps-table-wrap td:nth-child(4),
+.aacps-table-wrap th:nth-child(5),
+.aacps-table-wrap td:nth-child(5) { width: 76px; }
+
+.aacps-table-wrap th:nth-child(6),
+.aacps-table-wrap td:nth-child(6) { width: 115px; }
+
+.aacps-table-wrap th:nth-child(7),
+.aacps-table-wrap td:nth-child(7) { width: 90px; }
+
+.aacps-table-wrap th:nth-child(8),
+.aacps-table-wrap td:nth-child(8) {
+    width: auto;
+    min-width: 300px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    vertical-align: top;
+}
+
+.aacps-main-tabs {
+    margin: 20px 0 16px;
+}
+
+.aacps-email-tabs {
+    margin-top: 18px;
+}
+
+.aacps-email-log-wrap table {
+    min-width: 960px;
+    table-layout: fixed;
+    width: 100%;
+}
+
+.aacps-email-log-wrap th:nth-child(1),
+.aacps-email-log-wrap td:nth-child(1) { width: 150px; }
+.aacps-email-log-wrap th:nth-child(2),
+.aacps-email-log-wrap td:nth-child(2) { width: 90px; }
+.aacps-email-log-wrap th:nth-child(3),
+.aacps-email-log-wrap td:nth-child(3) { width: 120px; }
+.aacps-email-log-wrap th:nth-child(4),
+.aacps-email-log-wrap td:nth-child(4) { width: 240px; }
+.aacps-email-log-wrap th:nth-child(5),
+.aacps-email-log-wrap td:nth-child(5) {
+    width: 360px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.aacps-email-log-wrap td {
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.aacps-mail-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    min-height: 26px;
+    padding: 0 9px;
+    box-sizing: border-box;
+    line-height: 1;
+    border-radius: 999px;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+
+.aacps-mail-status.is-submitted {
+    background: #fff8e5;
+    color: #7a4b00;
+    border-color: #dba617;
+}
+.aacps-mail-status.is-sent {
+    color: #116329;
+    background: #edfaef;
+}
+
+.aacps-mail-status.is-failed {
+    color: #8a2424;
+    background: #fcf0f1;
+}
+
+
+.aacps-safety-card {
+    border-left: 4px solid #d63638;
+}
+
+.aacps-safety-form,
+.aacps-confirm-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.aacps-safety-form > label:not(.aacps-field) {
+    display: block;
+}
+
+.aacps-preview-block {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #dcdcde;
+}
+
+.aacps-preview-block h3 {
+    margin-bottom: 8px;
+}
+
+.aacps-confirm-form small {
+    color: #646970;
+}
+
+
+.aacps-calendar-settings-card .form-table {
+    margin-top: 18px;
+}
+
+.aacps-calendar-settings-card .form-table th {
+    width: 210px;
+}
+
+.aacps-calendar-settings-card input[type="color"] {
+    width: 48px;
+    height: 38px;
+    padding: 2px;
+    vertical-align: middle;
+}
+
+.aacps-calendar-settings-card .aacpsc-hex-input {
+    width: 145px;
+    margin: 0 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+.aacps-calendar-enable {
+    margin-top: 18px;
+}
+
+.aacps-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    margin-top: 18px;
+}
+
+.aacps-section {
+    min-width: 0;
+}
+
+.aacps-section h3 {
+    margin: 0 0 8px;
+}
+
+.aacps-field textarea {
+    width: 100%;
+}
+
+
+.aacps-field-wide {
+    max-width: 760px;
+}
+
+.aacps-field textarea {
+    width: 100%;
+}
+
+.aacps-maintenance-admin-preview {
+    padding: 16px;
+    border: 1px dashed #c3c4c7;
+    border-radius: 8px;
+    background: #f6f7f7;
+}
+
+.aacps-maintenance-admin-preview .aacps-maintenance-notice {
+    margin: 0 auto;
+}
+
+
+.aacps-email-search-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 16px 0 4px;
+    padding: 14px;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    background: #f6f7f7;
+}
+
+.aacps-email-search-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 220px;
+    font-weight: 600;
+}
+
+.aacps-email-search-form input[type="search"] {
+    min-height: 36px;
+    min-width: 220px;
+}
+
+.aacps-email-search-count {
+    align-self: center;
+    color: #646970;
+    font-weight: 600;
+}
+
+@media (max-width: 782px) {
+    .aacps-email-search-form,
+    .aacps-email-search-form label,
+    .aacps-email-search-form input[type="search"] {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+
+/* Safe HTML rendered inside Amelia's admin appointment-details modal. */
+.aacps-rendered-html {
+    white-space: normal;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.aacps-rendered-html .aacps-safe-link {
+    color: #3f51e8;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.aacps-rendered-html .aacps-safe-link:hover,
+.aacps-rendered-html .aacps-safe-link:focus {
+    text-decoration-thickness: 2px;
+}
+
+/* Amelia user activity audit log. */
+.aacps-activity-search-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 20px 0 12px;
+    padding: 16px;
+    border: 1px solid #dcdcde;
+    border-radius: 8px;
+    background: #f6f7f7;
+}
+
+.aacps-activity-search-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 190px;
+    font-weight: 600;
+}
+
+.aacps-activity-search-form input[type="search"],
+.aacps-activity-search-form select {
+    min-height: 40px;
+    min-width: 190px;
+}
+
+.aacps-activity-search-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 40px;
+}
+
+.aacps-activity-search-count {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    color: #50575e;
+}
+
+.aacps-user-activity-table-wrap table {
+    min-width: 1120px;
+    table-layout: fixed;
+    width: 100%;
+}
+
+.aacps-user-activity-table-wrap th:nth-child(1),
+.aacps-user-activity-table-wrap td:nth-child(1) { width: 150px; }
+.aacps-user-activity-table-wrap th:nth-child(2),
+.aacps-user-activity-table-wrap td:nth-child(2) { width: 110px; }
+.aacps-user-activity-table-wrap th:nth-child(3),
+.aacps-user-activity-table-wrap td:nth-child(3) { width: 140px; }
+.aacps-user-activity-table-wrap th:nth-child(4),
+.aacps-user-activity-table-wrap td:nth-child(4) { width: 190px; }
+.aacps-user-activity-table-wrap th:nth-child(5),
+.aacps-user-activity-table-wrap td:nth-child(5) { width: 170px; }
+.aacps-user-activity-table-wrap th:nth-child(6),
+.aacps-user-activity-table-wrap td:nth-child(6) {
+    width: auto;
+    min-width: 350px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.aacps-user-activity-table-wrap td {
+    vertical-align: top;
+}
+
+.aacps-audit-action {
+    display: inline-flex;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    line-height: 1.3;
+    background: #f0f0f1;
+    color: #2c3338;
+}
+
+.aacps-audit-action.is-booking_added {
+    background: #edfaef;
+    color: #116329;
+}
+
+.aacps-audit-action.is-booking_edited {
+    background: #eef4ff;
+    color: #1d4f91;
+}
+
+.aacps-audit-action.is-booking_deleted {
+    background: #fcf0f1;
+    color: #8a2424;
+}
+
+.aacps-audit-action.is-status_changed {
+    background: #fff8e5;
+    color: #7a4b00;
+}
+
+.aacps-audit-status-change {
+    margin-top: 6px;
+    font-weight: 600;
+    color: #50575e;
+}
+
+@media (max-width: 782px) {
+    .aacps-activity-search-form,
+    .aacps-activity-search-form label,
+    .aacps-activity-search-form input[type="search"],
+    .aacps-activity-search-form select,
+    .aacps-activity-search-actions {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+/* Manual Pending notification resend in Amelia appointment details. */
+.aacps-resend-pending-button {
+    margin-left: 10px !important;
+}
+
+.aacps-resend-pending-button[disabled] {
+    opacity: .6 !important;
+    cursor: wait !important;
+}
+
+.aacps-resend-pending-status {
+    display: inline-block;
+    margin-left: 10px;
+    max-width: 430px;
+    font-size: 12px;
+    line-height: 1.4;
+    vertical-align: middle;
+}
+
+.aacps-resend-pending-status[data-status="success"] { color: #15803d; }
+.aacps-resend-pending-status[data-status="warning"] { color: #a16207; }
+.aacps-resend-pending-status[data-status="error"] { color: #b91c1c; }
+
+.aacps-resend-pending-menu {
+    margin-left: 0 !important;
+    width: 100%;
+}
+
+/* Hide ONLY the Created On cell while its timezone-corrected value loads.
+ * The original nth-child(3) rule hid Date after a user reordered columns.
+ * booking-created-time.js now tags the actual Created On cell by its header
+ * index for each rendering, including when the column has been relocated. */
+body.aacps-booking-created-time-enabled .am-table .am-table__body__cell.aacps-booking-created-pending,
+body.aacps-booking-created-time-enabled .el-table__body-wrapper td.aacps-booking-created-pending {
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
+
+/* Preserve Amelia/Vue's original Created On children (needed for dragging and
+ * repainting), but visually replace them with Xtend's corrected timestamp. */
+body.aacps-booking-created-time-enabled .aacps-booking-created-cell-content {
+    font-size: 0 !important;
+    line-height: 0 !important;
+}
+body.aacps-booking-created-time-enabled .aacps-booking-created-cell-content > :not(.aacps-booking-created-display) {
+    display: none !important;
+}
+body.aacps-booking-created-time-enabled .aacps-booking-created-cell-content > .aacps-booking-created-display {
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+}
+
+/* Amelia Bookings > Created On timestamp (display-only).
+ * Amelia 9.7 may attach status background/text styles to the body cell or its
+ * content wrapper. Reset only the Created On cell so the timestamp stays plain
+ * black text on the normal table background. */
+.am-table__body__cell.aacps-booking-created-cell,
+td.aacps-booking-created-cell,
+.aacps-booking-created-cell,
+.aacps-booking-created-cell-content,
+.aacps-booking-created-cell .aacps-booking-created-display,
+.aacps-booking-created-cell .aacps-booking-created-date,
+.aacps-booking-created-cell .aacps-booking-created-time,
+.aacps-booking-created-cell > *,
+.aacps-booking-created-cell-content > * {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    color: #000 !important;
+    box-shadow: none !important;
+}
+
+.aacps-booking-created-cell::before,
+.aacps-booking-created-cell::after,
+.aacps-booking-created-cell-content::before,
+.aacps-booking-created-cell-content::after {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
+.aacps-booking-created-display {
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 1px !important;
+    min-width: 116px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    vertical-align: middle !important;
+    line-height: 1.25 !important;
+}
+
+.aacps-booking-created-date,
+.aacps-booking-created-time {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+}
+
+.aacps-booking-created-date {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+}
+
+.aacps-booking-created-time {
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+/* Reconciliation diagnostic totals (1.8.38). */
+.aacps-reconcile-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+}
+.aacps-reconcile-summary > div {
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    background: #fff;
+}
+.aacps-reconcile-summary strong,
+.aacps-reconcile-summary span {
+    display: block;
+}
+.aacps-reconcile-summary span {
+    margin-top: 5px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* Shared Extra Inventory */
+.aacps-shared-extra-pool {
+    border: 1px solid #dcdcde;
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 16px 0;
+}
+.aacps-shared-extra-pool-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+.aacps-shared-extra-pool-head strong { font-size: 15px; }
+.aacps-shared-extra-statuses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    margin: 8px 0 16px;
+}
+.aacps-shared-extra-statuses small { width: 100%; color: #646970; }
+.aacps-shared-extra-select { width: 100%; max-width: 760px; min-height: 120px; }
+
+/* Amelia Bookings: Xtend Suite Created On date-range filter. */
+.aacps-created-filter {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0 12px;
+    box-sizing: border-box;
+    z-index: 30;
+}
+
+.aacps-created-range-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    width: 410px; /* Wide enough for the Created On label and both dates. */
+    max-width: 100%;
+    min-height: 42px;
+    padding: 0 14px;
+    border: 1px solid #5e8bc2;
+    border-radius: 10px;
+    background: #fff;
+    color: #526987;
+    font: inherit;
+    font-size: 16px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: none;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+
+.aacps-created-range-trigger:hover,
+.aacps-created-range-trigger:focus-visible,
+.aacps-created-range-trigger[aria-expanded="true"] {
+    border-color: #5f5ae7;
+    box-shadow: 0 0 0 1px rgba(95, 90, 231, .12);
+    outline: none;
+}
+
+.aacps-created-range-trigger.has-value {
+    color: #1f2d3d;
+}
+
+.aacps-created-range-icon {
+    display: inline-flex;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    color: #173f73;
+}
+
+.aacps-created-range-icon svg,
+.aacps-created-range-icon .am-icon {
+    width: 26px;
+    height: 26px;
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.aacps-created-range-text {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    letter-spacing: 0;
+    min-width: 0;
+    overflow: hidden;
+    font: inherit;
+}
+
+.aacps-created-range-label {
+    flex: 0 0 auto;
+    margin-right: 8px;
+}
+
+.aacps-created-range-from,
+.aacps-created-range-to {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Real spacing instead of HTML spaces, which collapse in browser layout. */
+.aacps-created-range-separator {
+    flex: 0 0 auto;
+    margin: 0 12px;
+}
+
+/* Match Amelia's native two-month range calendar: the month header and
+   date-row highlights remain continuous, rather than individual oval cells. */
+.aacps-created-range-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: min(920px, calc(100vw - 80px));
+    padding: 20px 24px 14px;
+    border: 1px solid #e0e5ee;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 16px 40px rgba(26, 44, 87, .18);
+    box-sizing: border-box;
+    z-index: 9999;
+}
+
+.aacps-created-range-popover[hidden] { display: none !important; }
+
+.aacps-created-range-toolbar {
+    position: absolute;
+    top: 20px;
+    left: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.aacps-created-range-heading { flex: 1; visibility: hidden; }
+
+.aacps-created-cal-prev-year,
+.aacps-created-cal-prev,
+.aacps-created-cal-next,
+.aacps-created-cal-next-year {
+    width: 32px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #173f73;
+    font-size: 23px;
+    line-height: 32px;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.aacps-created-cal-prev-year:hover,
+.aacps-created-cal-prev:hover,
+.aacps-created-cal-next:hover,
+.aacps-created-cal-next-year:hover {
+    background: #f1f3fb;
+}
+
+.aacps-created-calendars {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+}
+
+.aacps-created-calendar {
+    min-width: 0;
+    padding: 0 18px;
+}
+
+.aacps-created-calendar:first-child {
+    padding-left: 0;
+    border-right: 1px solid #e0e5ee;
+}
+
+.aacps-created-calendar:last-child { padding-right: 0; }
+
+.aacps-created-calendar-title {
+    height: 34px;
+    margin-bottom: 18px;
+    text-align: center;
+    line-height: 34px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.aacps-created-calendar-weekdays,
+.aacps-created-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0;
+}
+
+.aacps-created-calendar-weekdays {
+    margin-bottom: 4px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #e0e5ee;
+}
+
+.aacps-created-calendar-weekdays span {
+    padding: 6px 2px;
+    text-align: center;
+    color: #61738d;
+    font-size: 14px;
+}
+
+.aacps-created-calendar-grid {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+.aacps-created-calendar-day {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 53px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #1f2d3d;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.aacps-created-calendar-day-number {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    width: 38px;
+    border-radius: 50%;
+    z-index: 2;
+}
+
+.aacps-created-calendar-day:hover .aacps-created-calendar-day-number {
+    background: #efedff;
+}
+
+.aacps-created-calendar-day.is-outside { color: #b7c0cf; }
+.aacps-created-calendar-day.is-today:not(.is-start):not(.is-end) {
+    color: #5f52e8;
+}
+
+/* Every date in a selected/previewed row shares an uninterrupted pale
+   background; start/end are purple 38px circles over that background. */
+.aacps-created-calendar-day.is-range::before,
+.aacps-created-calendar-day.is-range-bound::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    bottom: 7px;
+    left: 0;
+    right: 0;
+    background: #efedff;
+    z-index: 0;
+}
+
+.aacps-created-calendar-day.is-start.is-range-bound::before { left: 50%; }
+.aacps-created-calendar-day.is-end.is-range-bound::before { right: 50%; }
+
+.aacps-created-calendar-day.is-start .aacps-created-calendar-day-number,
+.aacps-created-calendar-day.is-end .aacps-created-calendar-day-number,
+.aacps-created-calendar-day.is-start:hover .aacps-created-calendar-day-number,
+.aacps-created-calendar-day.is-end:hover .aacps-created-calendar-day-number {
+    color: #fff;
+    font-weight: 600;
+    background: #5f52e8;
+}
+
+.aacps-created-calendars.is-dragging .aacps-created-calendar-day { cursor: crosshair; }
+
+.aacps-created-range-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #eef1f6;
+}
+
+.aacps-created-range-clear {
+    min-height: 34px;
+    padding: 0 14px;
+    border: 1px solid #cbd4e3;
+    border-radius: 7px;
+    background: #fff;
+    color: #334155;
+    cursor: pointer;
+}
+
+.aacps-created-range-clear:hover {
+    background: #f7f8fb;
+}
+
+.aacps-created-filter-status {
+    color: #5f6f85;
+    font-size: 12px;
+}
+
+.aacps-created-filter-status.is-error {
+    color: #b42318;
+}
+
+.aacps-created-filter-hidden {
+    display: none !important;
+}
+
+@media (max-width: 900px) {
+    .aacps-created-filter {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .aacps-created-range-trigger {
+        width: 100% !important;
+        min-width: 0;
+    }
+
+    .aacps-created-range-popover {
+        width: 100%;
+    }
+
+    .aacps-created-calendars { grid-template-columns: minmax(0, 1fr); }
+
+    .aacps-created-range-popover { padding: 18px 14px 14px; }
+    .aacps-created-range-toolbar { top: 18px; left: 14px; right: 14px; }
+    .aacps-created-calendar:first-child { border-right: 0; padding-right: 0; }
+
+    .aacps-created-calendar:nth-child(2) {
+        display: none;
+    }
+}
+

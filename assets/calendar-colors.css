@@ -1,0 +1,4 @@
+/* Amelia Calendar Status Colors – applied with inline custom property for each saved colour. */
+.aacpsc-status-coloured { background: var(--aacpsc-color) !important; border-color: var(--aacpsc-color) !important; color: #fff !important; }
+.aacpsc-status-coloured *, .aacpsc-status-coloured .am-calendar-event { color: #fff !important; }
+.aacpsc-status-coloured::before, .aacpsc-status-coloured::after { border-color: #fff !important; }

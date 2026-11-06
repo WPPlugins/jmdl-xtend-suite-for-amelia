@@ -1,0 +1,17 @@
+/* JMDL Xtend Suite for Amelia - fixed booking-form enhancements. */
+
+/* Keep the configurable Duration selector visible while scrolling Date & Time. */
+.amelia-v2-booking #amelia-container .am-advsc__duration {
+    position: sticky !important;
+    top: -5px !important;
+    z-index: 99 !important;
+}
+
+/* Configurable Duration select styling. */
+.amelia-v2-booking #amelia-container .am-advsc__duration .am-select .el-select__wrapper,
+.amelia-v2-booking #amelia-container .am-advsc__duration .el-select__wrapper {
+    background: #eeeef3 !important;
+    background-color: #eeeef3 !important;
+    border: 1px solid #2423535e !important;
+    box-shadow: 0 0 0 1px #2423535e inset !important;
+}
