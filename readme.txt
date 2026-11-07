@@ -3,7 +3,7 @@ Tags: amelia, booking, appointments, inventory, automation
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,7 +54,7 @@ The plugin does not independently send data to an external service. Email delive
 
 1. Install and activate Amelia, then configure the Amelia features you intend to use.
 2. Upload and activate **JMDL Xtend Suite for Amelia**.
-3. Open **Amelia -> JMDL Xtend Suite** or **Settings -> JMDL Xtend Suite for Amelia**.
+3. Open **JMDL -> JMDL Xtend Suite for Amelia** in the WordPress admin menu.
 4. Enable only the features needed for the site and review Production Safety settings before enabling scheduled automation.
 5. For Shared Extra Inventory, create the relevant Extras in Amelia first, then link Extras that represent the same shared physical item.
 
@@ -92,6 +92,14 @@ Not on its own. If Amelia or WordPress is configured to use an external email pr
 
 == Changelog ==
 
+= 2.0.1 =
+* Updated the admin interface to the current JMDL design system with a full-width layout, standardized header sizing, logo treatment, spacing, and 8px radius styling.
+* Added shared JMDL menu grouping so multiple compatible JMDL plugins can appear under one JMDL parent menu.
+* Keeps JMDL plugin entries persistently visible beneath the shared JMDL parent while Xtend Suite is active, matching the JMDL Web Booking & Availability Manager navigation pattern.
+* Added official JMDL Plugins header and WordPress admin menu image assets.
+* Preserved the existing booking, Extras, duration, Created On, payment, auto-cancel, email, activity-log, calendar, and maintenance functionality from 2.0.0.
+* Retained WordPress.org compliance behavior: fixed booking-form styling is shipped as a plugin stylesheet and no arbitrary Custom CSS/code editor is provided.
+
 = 2.0.0 =
 * First WordPress.org-oriented stable release under the JMDL Xtend Suite for Amelia name.
 * Includes shared Extra inventory, configurable duration and booking-flow enhancements, Created On display/filter/export tools, maintenance and production-safety controls, payment reconciliation, auto-cancel automation, calendar colors, email logs, activity auditing, and notification copies.
@@ -100,6 +108,9 @@ Not on its own. If Amelia or WordPress is configured to use an external email pr
 * Public documentation and admin help text use general booking terminology rather than site-specific facility wording.
 
 == Upgrade Notice ==
+
+= 2.0.1 =
+Admin UI and shared JMDL navigation update. Existing Xtend Suite settings, logs, automation rules, and Amelia integrations are retained.
 
 = 2.0.0 =
 If migrating from a custom Amelia Xtend Suite build, deactivate the previous plugin entry before activating this build. Existing internal settings and log storage are preserved.

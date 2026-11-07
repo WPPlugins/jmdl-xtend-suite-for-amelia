@@ -2,7 +2,7 @@
 /**
  * Plugin Name: JMDL Xtend Suite for Amelia
  * Description: Extends Amelia with shared Extra inventory, booking workflow controls, automation, Created On tools, email logs, and activity auditing.
- * Version: 2.0.0
+ * Version: 2.0.1
  * Author: Jmarck Lascano
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -40,7 +40,7 @@ if (defined('AACPS_VERSION') || class_exists('AACPS_Plugin', false)) {
     return;
 }
 
-define('AACPS_VERSION', '2.0.0');
+define('AACPS_VERSION', '2.0.1');
 define('AACPS_FILE', __FILE__);
 define('AACPS_DIR', plugin_dir_path(__FILE__));
 define('AACPS_URL', plugin_dir_url(__FILE__));

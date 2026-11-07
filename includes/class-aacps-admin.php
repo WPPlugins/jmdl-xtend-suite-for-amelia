@@ -20,6 +20,15 @@ class AACPS_Admin {
     /** @var AACPS_Shared_Extras */
     private $shared_extras;
 
+    /** @var array<string,array{title:string,capability:string,slug:string}> */
+    private $jmdl_grouped_menu_items = array();
+
+    /** @var array<string> */
+    private $jmdl_hidden_top_level_slugs = array();
+
+    /** @var string Shared JMDL parent slug selected at runtime. */
+    private $jmdl_parent_slug = 'jmdl';
+
     public function __construct(AACPS_DB $db, AACPS_Sync $sync, AACPS_Calendar $calendar, AACPS_Maintenance $maintenance, AACPS_Shared_Extras $shared_extras) {
         $this->db = $db;
         $this->sync = $sync;
@@ -28,8 +37,79 @@ class AACPS_Admin {
         $this->shared_extras = $shared_extras;
     }
 
+    /**
+     * Official JMDL menu icon shared with the WBAM admin UI.
+     *
+     * @return string
+     */
+    private function jmdl_brand_icon_url() {
+        return AACPS_URL . 'assets/admin/images/jmdl-menu-icon.png';
+    }
+
+    /**
+     * Official JMDL Plugins wordmark used in the Xtend Suite admin header.
+     *
+     * @return string
+     */
+    private function jmdl_title_logo_url() {
+        return AACPS_URL . 'assets/admin/images/jmdl-plugins-title-logo.png';
+    }
+
+    /**
+     * Sidebar page slug for an Xtend Suite settings tab.
+     *
+     * @param string $tab Tab key.
+     * @return string
+     */
+    private function tab_page_slug($tab) {
+        $tab = sanitize_key($tab);
+        return $tab === 'settings' ? 'aacps-settings' : 'aacps-settings-' . $tab;
+    }
+
+    /**
+     * Map an Xtend Suite admin page slug back to the settings tab key.
+     *
+     * @param string $page WordPress page slug.
+     * @return string
+     */
+    private function tab_from_page_slug($page) {
+        $page = sanitize_key($page);
+        if ($page === 'aacps-settings' || $page === 'aacps-settings-fallback') {
+            return 'settings';
+        }
+        if (strpos($page, 'aacps-settings-') === 0) {
+            return substr($page, strlen('aacps-settings-'));
+        }
+        return '';
+    }
+
+    /**
+     * Xtend Suite navigation shared by the top tabs and WordPress sidebar.
+     *
+     * @return array<string,string>
+     */
+    private function admin_navigation_tabs() {
+        return array(
+            'settings' => __('Settings', 'jmdl-xtend-suite-for-amelia'),
+            'maintenance' => __('Booking Maintenance', 'jmdl-xtend-suite-for-amelia'),
+            'calendar' => __('Calendar Colors', 'jmdl-xtend-suite-for-amelia'),
+            'shared-extras' => __('Shared Extras', 'jmdl-xtend-suite-for-amelia'),
+            'auto-cancel' => __('Auto-Cancel', 'jmdl-xtend-suite-for-amelia'),
+            'employee-notifications' => __('Employee Notifications', 'jmdl-xtend-suite-for-amelia'),
+            'email-logs' => __('Email Logs', 'jmdl-xtend-suite-for-amelia'),
+            'activity' => __('Activity Logs', 'jmdl-xtend-suite-for-amelia'),
+        );
+    }
+
     public function register_hooks() {
         add_action('admin_menu', array($this, 'admin_menu'), 99);
+        // Run after other JMDL plugins have registered their menus so we can
+        // reuse an existing shared parent instead of creating a duplicate.
+        add_action('admin_menu', array($this, 'group_jmdl_admin_menus'), 999999);
+        add_action('admin_head', array($this, 'hide_grouped_jmdl_top_level_menus'), 9999);
+        add_action('admin_head', array($this, 'output_jmdl_menu_icon_styles'), 10000);
+        add_filter('parent_file', array($this, 'jmdl_parent_file'), 99);
+        add_filter('submenu_file', array($this, 'jmdl_submenu_file'), 99);
         add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
         add_filter('admin_body_class', array($this, 'admin_body_class'));
         add_action('admin_post_aacps_save_settings', array($this, 'save_settings'));
@@ -60,8 +140,8 @@ class AACPS_Admin {
     /**
      * Load fixed Xtend Suite booking-form enhancements on the public frontend.
      *
-     * These styles are shipped by the plugin. The public WordPress.org build
-     * intentionally does not provide an arbitrary CSS/code editor.
+     * These styles are shipped by the plugin. The WordPress.org build does
+     * not provide an arbitrary CSS/code editor.
      */
     public function enqueue_booking_enhancement_css() {
         wp_enqueue_style(
@@ -73,22 +153,330 @@ class AACPS_Admin {
     }
 
     public function admin_menu() {
-        add_submenu_page(
-            'wpamelia-dashboard',
+        add_menu_page(
             __('JMDL Xtend Suite for Amelia', 'jmdl-xtend-suite-for-amelia'),
-            __('JMDL Xtend Suite', 'jmdl-xtend-suite-for-amelia'),
+            __('JMDL Xtend Suite for Amelia', 'jmdl-xtend-suite-for-amelia'),
             'manage_options',
             'aacps-settings',
-            array($this, 'render_page')
+            array($this, 'render_page'),
+            $this->jmdl_brand_icon_url(),
+            66
         );
 
-        add_options_page(
-            __('JMDL Xtend Suite for Amelia', 'jmdl-xtend-suite-for-amelia'),
-            __('JMDL Xtend Suite for Amelia', 'jmdl-xtend-suite-for-amelia'),
-            'manage_options',
-            'aacps-settings-fallback',
-            array($this, 'render_page')
-        );
+        foreach ($this->admin_navigation_tabs() as $tab => $label) {
+            if ($tab === 'settings') {
+                continue;
+            }
+            $page_slug = $this->tab_page_slug($tab);
+            add_submenu_page(
+                'aacps-settings',
+                sprintf(
+                    /* translators: %s: Xtend Suite section label. */
+                    __('JMDL Xtend Suite — %s', 'jmdl-xtend-suite-for-amelia'),
+                    $label
+                ),
+                $label,
+                'manage_options',
+                $page_slug,
+                function () {
+                    $this->render_page();
+                }
+            );
+        }
+
+        // WordPress automatically mirrors the top-level label as the first
+        // submenu. Rename that entry to the more useful Settings label.
+        global $submenu;
+        if (isset($submenu['aacps-settings'][0][0])) {
+            $submenu['aacps-settings'][0][0] = __('Settings', 'jmdl-xtend-suite-for-amelia');
+        }
+    }
+
+    /**
+     * Keep the JMDL image icon aligned to WordPress native menu dimensions.
+     */
+    public function output_jmdl_menu_icon_styles() {
+        echo '<style id="aacps-jmdl-menu-icon-layout">' .
+            '#adminmenu #toplevel_page_jmdl>a.menu-top>.wp-menu-image,' .
+            '#adminmenu #toplevel_page_aacps-settings>a.menu-top>.wp-menu-image{' .
+                'width:36px!important;height:34px!important;display:flex!important;' .
+                'align-items:center!important;justify-content:center!important;' .
+                'overflow:hidden!important;box-sizing:border-box!important;text-align:center!important;' .
+            '}' .
+            '#adminmenu #toplevel_page_jmdl>a.menu-top>.wp-menu-image img,' .
+            '#adminmenu #toplevel_page_aacps-settings>a.menu-top>.wp-menu-image img{' .
+                'display:block!important;position:static!important;' .
+                'width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;' .
+                'max-width:20px!important;max-height:20px!important;padding:0!important;margin:0!important;' .
+                'object-fit:contain!important;opacity:1!important;filter:none!important;transform:none!important;' .
+            '}' .
+            '#adminmenu #toplevel_page_jmdl>a.menu-top>.wp-menu-image:before,' .
+            '#adminmenu #toplevel_page_aacps-settings>a.menu-top>.wp-menu-image:before{' .
+                'display:none!important;content:none!important;' .
+            '}' .
+        '</style>';
+    }
+
+    /**
+     * Group active top-level JMDL plugins under one shared JMDL parent.
+     *
+     * Each JMDL plugin can continue registering its own normal top-level menu.
+     * When this plugin sees two or more active top-level menu entries whose
+     * visible title begins with "JMDL", it adds a shared JMDL parent and mirrors
+     * those entries as submenus. The original top-level entries remain
+     * registered (so their existing callbacks/hooks keep working) but are
+     * hidden from the rendered sidebar with admin CSS.
+     *
+     * With only one active JMDL plugin, nothing is grouped and that plugin keeps
+     * its normal standalone top-level menu.
+     */
+    public function group_jmdl_admin_menus() {
+        global $menu, $submenu;
+
+        if (!is_array($menu)) {
+            return;
+        }
+
+        $items = array();
+        $parents = array();
+
+        foreach ($menu as $menu_key => $entry) {
+            if (!is_array($entry) || !isset($entry[0], $entry[1], $entry[2])) {
+                continue;
+            }
+
+            $title = trim(wp_strip_all_tags((string) $entry[0]));
+            $slug = (string) $entry[2];
+
+            // Another JMDL plugin may already own the shared parent. Reuse it
+            // instead of registering a second top-level menu with the same
+            // visible name.
+            if (strcasecmp($title, 'JMDL') === 0) {
+                $parents[] = array(
+                    'menu_key' => $menu_key,
+                    'title' => $title,
+                    'capability' => (string) $entry[1],
+                    'slug' => $slug,
+                );
+                continue;
+            }
+
+            if (stripos($title, 'JMDL ') !== 0) {
+                continue;
+            }
+
+            $items[$slug] = array(
+                'title' => $title,
+                'capability' => (string) $entry[1],
+                'slug' => $slug,
+            );
+        }
+
+        $parent_exists = !empty($parents);
+
+        // If more than one plugin has already registered a visible JMDL parent,
+        // keep the first one as canonical and merge/remove duplicate parents.
+        // This makes the shared menu resilient to plugin load order.
+        if ($parent_exists) {
+            $canonical = array_shift($parents);
+            $this->jmdl_parent_slug = (string) $canonical['slug'];
+
+            if (!isset($submenu[$this->jmdl_parent_slug]) || !is_array($submenu[$this->jmdl_parent_slug])) {
+                $submenu[$this->jmdl_parent_slug] = array();
+            }
+
+            foreach ($parents as $duplicate) {
+                $duplicate_slug = (string) $duplicate['slug'];
+
+                if ($duplicate_slug !== $this->jmdl_parent_slug && isset($submenu[$duplicate_slug]) && is_array($submenu[$duplicate_slug])) {
+                    foreach ($submenu[$duplicate_slug] as $child) {
+                        if (!is_array($child) || !isset($child[0], $child[1], $child[2])) {
+                            continue;
+                        }
+                        $child_slug = (string) $child[2];
+                        $already_present = false;
+                        foreach ($submenu[$this->jmdl_parent_slug] as $existing_child) {
+                            if (is_array($existing_child) && isset($existing_child[2]) && (string) $existing_child[2] === $child_slug) {
+                                $already_present = true;
+                                break;
+                            }
+                        }
+                        if (!$already_present) {
+                            $submenu[$this->jmdl_parent_slug][] = $child;
+                        }
+                    }
+                    unset($submenu[$duplicate_slug]);
+                }
+
+                if (isset($menu[$duplicate['menu_key']])) {
+                    unset($menu[$duplicate['menu_key']]);
+                }
+            }
+        }
+
+        // If another JMDL plugin already created the shared parent, join it even
+        // when Xtend Suite is the only remaining standalone JMDL top-level item.
+        // Otherwise create a shared parent only when at least two JMDL plugins
+        // are present, preserving the standalone-menu behavior for one plugin.
+        if (!$parent_exists && count($items) < 2) {
+            $this->jmdl_grouped_menu_items = array();
+            $this->jmdl_hidden_top_level_slugs = array();
+            return;
+        }
+
+        uasort($items, static function ($a, $b) {
+            return strnatcasecmp($a['title'], $b['title']);
+        });
+
+        $can_access_any = false;
+        foreach ($items as $item) {
+            if (current_user_can($item['capability'])) {
+                $can_access_any = true;
+                break;
+            }
+        }
+
+        if (!$can_access_any && !$parent_exists) {
+            return;
+        }
+
+        if (!$parent_exists) {
+            $this->jmdl_parent_slug = 'jmdl';
+            add_menu_page(
+                __('JMDL', 'jmdl-xtend-suite-for-amelia'),
+                __('JMDL', 'jmdl-xtend-suite-for-amelia'),
+                'read',
+                $this->jmdl_parent_slug,
+                array($this, 'render_jmdl_hub'),
+                $this->jmdl_brand_icon_url(),
+                66
+            );
+        }
+
+        if (!isset($submenu[$this->jmdl_parent_slug]) || !is_array($submenu[$this->jmdl_parent_slug])) {
+            $submenu[$this->jmdl_parent_slug] = array();
+        }
+
+        // Preserve the existing parent's submenu entries and add only missing
+        // JMDL plugin pages. Never overwrite another plugin's submenu array.
+        foreach ($items as $item) {
+            if (!current_user_can($item['capability'])) {
+                continue;
+            }
+
+            $already_present = false;
+            foreach ($submenu[$this->jmdl_parent_slug] as $existing_child) {
+                if (is_array($existing_child) && isset($existing_child[2]) && (string) $existing_child[2] === $item['slug']) {
+                    $already_present = true;
+                    break;
+                }
+            }
+
+            if (!$already_present) {
+                $submenu[$this->jmdl_parent_slug][] = array(
+                    $item['title'],
+                    $item['capability'],
+                    $item['slug'],
+                );
+            }
+        }
+
+        $this->jmdl_grouped_menu_items = array_values($items);
+        $this->jmdl_hidden_top_level_slugs = array_keys($items);
+    }
+
+    /**
+     * Keep the original top-level JMDL pages registered so their callbacks use
+     * the same WordPress hook names, but hide those duplicate sidebar entries
+     * whenever the shared JMDL parent is active.
+     */
+    public function hide_grouped_jmdl_top_level_menus() {
+        if (empty($this->jmdl_hidden_top_level_slugs)) {
+            return;
+        }
+
+        $selectors = array();
+        foreach ($this->jmdl_hidden_top_level_slugs as $slug) {
+            $selectors[] = '#' . sanitize_html_class('toplevel_page_' . $slug);
+        }
+        if (empty($selectors)) {
+            return;
+        }
+        echo '<style id="jmdl-shared-admin-menu">' . esc_html(implode(',', $selectors)) . '{display:none!important;}</style>';
+    }
+
+    /**
+     * Highlight the shared JMDL parent when a grouped plugin page is open.
+     *
+     * @param string $parent_file Current WordPress parent file.
+     * @return string
+     */
+    public function jmdl_parent_file($parent_file) {
+        if ($this->is_current_grouped_jmdl_page()) {
+            return $this->jmdl_parent_slug;
+        }
+        return $parent_file;
+    }
+
+    /**
+     * Highlight the matching JMDL child inside the shared parent.
+     *
+     * @param string|null $submenu_file Current submenu file.
+     * @return string|null
+     */
+    public function jmdl_submenu_file($submenu_file) {
+        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        if ($page !== '' && in_array($page, $this->jmdl_hidden_top_level_slugs, true)) {
+            return $page;
+        }
+        if ($page !== '' && strpos($page, 'aacps-settings-') === 0 && in_array('aacps-settings', $this->jmdl_hidden_top_level_slugs, true)) {
+            return 'aacps-settings';
+        }
+        return $submenu_file;
+    }
+
+    /**
+     * @return bool
+     */
+    private function is_current_grouped_jmdl_page() {
+        if (empty($this->jmdl_hidden_top_level_slugs)) {
+            return false;
+        }
+        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        if ($page !== '' && in_array($page, $this->jmdl_hidden_top_level_slugs, true)) {
+            return true;
+        }
+        return $page !== '' && strpos($page, 'aacps-settings-') === 0 && in_array('aacps-settings', $this->jmdl_hidden_top_level_slugs, true);
+    }
+
+    /**
+     * Simple landing page shown only when multiple active JMDL plugins are
+     * grouped together and the user clicks the parent JMDL menu itself.
+     */
+    public function render_jmdl_hub() {
+        if (!current_user_can('read')) {
+            wp_die(esc_html__('You do not have permission to access this page.', 'jmdl-xtend-suite-for-amelia'));
+        }
+        ?>
+        <div class="wrap aacps-wrap">
+            <div class="aacps-brand-header">
+                <div class="aacps-brand-title-row">
+                    <img class="aacps-brand-title-logo" src="<?php echo esc_url($this->jmdl_title_logo_url()); ?>" alt="<?php esc_attr_e('JMDL Plugins', 'jmdl-xtend-suite-for-amelia'); ?>">
+                    <h1 class="aacps-brand-title"><?php esc_html_e('Installed JMDL Plugins', 'jmdl-xtend-suite-for-amelia'); ?></h1>
+                </div>
+                <p class="aacps-brand-subtitle"><?php esc_html_e('Open an installed JMDL plugin from the shared WordPress admin menu.', 'jmdl-xtend-suite-for-amelia'); ?></p>
+            </div>
+            <div class="aacps-jmdl-hub-grid">
+                <?php foreach ($this->jmdl_grouped_menu_items as $item) : ?>
+                    <?php if (!current_user_can($item['capability'])) { continue; } ?>
+                    <a class="aacps-jmdl-hub-card" href="<?php echo esc_url(admin_url('admin.php?page=' . rawurlencode($item['slug']))); ?>">
+                        <strong><?php echo esc_html($item['title']); ?></strong>
+                        <span><?php esc_html_e('Open plugin settings', 'jmdl-xtend-suite-for-amelia'); ?></span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php
     }
 
     public function plugin_action_links($links) {
@@ -110,6 +498,11 @@ class AACPS_Admin {
      */
     public function admin_body_class($classes) {
         $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+
+        if ($page === 'aacps-settings' || $page === 'aacps-settings-fallback' || strpos($page, 'aacps-settings-') === 0) {
+            $classes = trim($classes . ' aacps-jmdl-active-plugin');
+        }
+
         if ($page !== 'wpamelia-bookings') {
             return $classes;
         }
@@ -124,7 +517,14 @@ class AACPS_Admin {
 
     public function enqueue_assets($hook_suffix) {
         $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
-        $is_settings = in_array($page, array('aacps-settings', 'aacps-settings-fallback'), true);
+        $is_settings = $page === 'aacps-settings' || $page === 'aacps-settings-fallback' || strpos($page, 'aacps-settings-') === 0;
+        $settings_tab = $this->tab_from_page_slug($page);
+        if (isset($_GET['tab'])) {
+            $requested_tab = sanitize_key(wp_unslash($_GET['tab']));
+            if (array_key_exists($requested_tab, $this->admin_navigation_tabs())) {
+                $settings_tab = $requested_tab;
+            }
+        }
         $is_amelia = AACPS_Plugin::is_amelia_admin_request();
         $settings = AACPS_Plugin::get_settings();
 
@@ -139,11 +539,11 @@ class AACPS_Admin {
             wp_enqueue_script('aacps-confirm-phrase', AACPS_URL . 'assets/confirm-phrase.js', array(), AACPS_VERSION, true);
         }
 
-        if ($is_settings && isset($_GET['tab']) && sanitize_key(wp_unslash($_GET['tab'])) === 'shared-extras') {
+        if ($is_settings && $settings_tab === 'shared-extras') {
             wp_enqueue_script('aacps-shared-extras-admin', AACPS_URL . 'assets/shared-extras-admin.js', array(), AACPS_VERSION, true);
         }
 
-        if ($is_settings && isset($_GET['tab']) && sanitize_key(wp_unslash($_GET['tab'])) === 'maintenance') {
+        if ($is_settings && $settings_tab === 'maintenance') {
             wp_enqueue_style('aacps-maintenance', AACPS_URL . 'assets/maintenance.css', array(), AACPS_VERSION);
             wp_enqueue_script('aacps-maintenance', AACPS_URL . 'assets/maintenance.js', array(), AACPS_VERSION, true);
         }
@@ -1615,8 +2015,7 @@ class AACPS_Admin {
 
     private function redirect_to_tab($notice, $tab) {
         $args = array(
-            'page' => 'aacps-settings',
-            'tab' => sanitize_key($tab),
+            'page' => $this->tab_page_slug($tab),
             'aacps_notice' => sanitize_key($notice),
         );
         wp_safe_redirect(add_query_arg($args, admin_url('admin.php')));
@@ -1625,8 +2024,7 @@ class AACPS_Admin {
 
     private function redirect_to_tab_with_counts($notice, $tab, array $counts = array()) {
         $args = array(
-            'page' => 'aacps-settings',
-            'tab' => sanitize_key($tab),
+            'page' => $this->tab_page_slug($tab),
             'aacps_notice' => sanitize_key($notice),
         );
         foreach ($counts as $key => $value) {
@@ -1648,14 +2046,23 @@ class AACPS_Admin {
         $wp_cron_disabled = defined('DISABLE_WP_CRON') && DISABLE_WP_CRON;
         $last_reconcile = get_option('aacps_last_reconciliation', array());
         $last_cancel = get_option('aacps_last_auto_cancel', array());
-        $active_tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'settings';
-        if (!in_array($active_tab, array('settings', 'maintenance', 'calendar', 'shared-extras', 'auto-cancel', 'employee-notifications', 'email-logs', 'activity'), true)) {
+        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : 'aacps-settings';
+        $page_tab = $this->tab_from_page_slug($page);
+        $active_tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : ($page_tab !== '' ? $page_tab : 'settings');
+        if (!array_key_exists($active_tab, $this->admin_navigation_tabs())) {
             $active_tab = 'settings';
         }
         ?>
         <div class="wrap aacps-wrap">
-            <h1><?php esc_html_e('JMDL Xtend Suite for Amelia', 'jmdl-xtend-suite-for-amelia'); ?></h1>
-            <p class="description"><?php esc_html_e('Extend Amelia with booking maintenance controls, shared Extra inventory, automation, payment synchronization, Created On tools, email delivery logs, and activity auditing.', 'jmdl-xtend-suite-for-amelia'); ?></p>
+            <section class="aacps-brand-header" aria-labelledby="aacps-brand-title">
+                <div class="aacps-brand-title-row">
+                    <img class="aacps-brand-title-logo" src="<?php echo esc_url($this->jmdl_title_logo_url()); ?>" alt="<?php esc_attr_e('JMDL Plugins', 'jmdl-xtend-suite-for-amelia'); ?>">
+                    <h1 id="aacps-brand-title" class="aacps-brand-product"><?php esc_html_e('Xtend Suite for Amelia', 'jmdl-xtend-suite-for-amelia'); ?></h1>
+                    <span class="aacps-brand-version">v<?php echo esc_html(AACPS_VERSION); ?></span>
+                </div>
+                <p class="aacps-brand-subtitle"><?php esc_html_e('Booking controls · Automation · Visibility · Amelia extensions', 'jmdl-xtend-suite-for-amelia'); ?></p>
+                <span class="aacps-brand-badge"><?php esc_html_e('Active Extension', 'jmdl-xtend-suite-for-amelia'); ?></span>
+            </section>
 
             <?php $this->render_tabs($active_tab); ?>
             <?php $this->render_notice(); ?>
@@ -2036,19 +2443,9 @@ class AACPS_Admin {
     }
 
     private function render_tabs($active_tab) {
-        $tabs = array(
-            'settings' => __('Settings', 'jmdl-xtend-suite-for-amelia'),
-            'maintenance' => __('Booking Maintenance', 'jmdl-xtend-suite-for-amelia'),
-            'calendar' => __('Calendar Colors', 'jmdl-xtend-suite-for-amelia'),
-            'shared-extras' => __('Shared Extras', 'jmdl-xtend-suite-for-amelia'),
-            'auto-cancel' => __('Auto-Cancel', 'jmdl-xtend-suite-for-amelia'),
-            'employee-notifications' => __('Employee Notifications', 'jmdl-xtend-suite-for-amelia'),
-            'email-logs' => __('Email Logs', 'jmdl-xtend-suite-for-amelia'),
-            'activity' => __('Activity Logs', 'jmdl-xtend-suite-for-amelia'),
-        );
         echo '<nav class="nav-tab-wrapper aacps-main-tabs">';
-        foreach ($tabs as $slug => $label) {
-            $url = add_query_arg(array('page' => 'aacps-settings', 'tab' => $slug), admin_url('admin.php'));
+        foreach ($this->admin_navigation_tabs() as $slug => $label) {
+            $url = add_query_arg(array('page' => $this->tab_page_slug($slug)), admin_url('admin.php'));
             $class = 'nav-tab' . ($active_tab === $slug ? ' nav-tab-active' : '');
             echo '<a class="' . esc_attr($class) . '" href="' . esc_url($url) . '">' . esc_html($label) . '</a>';
         }

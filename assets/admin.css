@@ -1024,3 +1024,685 @@ td.aacps-booking-created-cell,
     }
 }
 
+
+
+/* -------------------------------------------------------------------------
+ * JMDL admin design system
+ * Mirrors the visual language used by JMDL Anti-Spam while preserving the
+ * native WordPress admin structure and all Xtend Suite behavior.
+ * ---------------------------------------------------------------------- */
+.aacps-wrap {
+    --jmdl-navy: #163154;
+    --jmdl-blue: #2d5cb3;
+    --jmdl-blue-strong: #2456d8;
+    --jmdl-blue-soft: #eef4ff;
+    --jmdl-border: #d7e0ec;
+    --jmdl-text: #172033;
+    --jmdl-muted: #62708a;
+    --jmdl-surface: #ffffff;
+    --jmdl-surface-soft: #f7f9fc;
+    max-width: 1560px;
+    margin-top: 20px;
+    color: var(--jmdl-text);
+}
+
+.aacps-brand-header {
+    box-sizing: border-box;
+    min-height: 0;
+    margin: 16px 0 30px;
+    padding: 25px 30px;
+    border-radius: 8px;
+    background: linear-gradient(112deg, #12243d 0%, #173b70 72%, #2359b3 100%);
+    color: #fff;
+    box-shadow: none;
+}
+
+.aacps-brand-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.aacps-brand-icon {
+    width: 25px;
+    height: 25px;
+    font-size: 25px;
+    line-height: 25px;
+    color: #fff;
+}
+
+.aacps-brand-header h1 {
+    margin: 0;
+    padding: 0;
+    color: #fff;
+    font-size: 25px;
+    line-height: 1.25;
+    font-weight: 400;
+}
+
+.aacps-brand-version {
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(255,255,255,.75);
+}
+
+.aacps-brand-subtitle {
+    margin: 20px 0 17px;
+    color: #c7d7e9;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.aacps-brand-badge {
+    display: inline-block;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: #28435b;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.35;
+    font-weight: 700;
+}
+
+.aacps-wrap .aacps-main-tabs,
+.aacps-wrap .aacps-email-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0 0 24px;
+    padding: 0 0 1px;
+    border-bottom: 1px solid var(--jmdl-border);
+}
+
+.aacps-wrap .nav-tab {
+    float: none;
+    margin: 0;
+    padding: 11px 16px;
+    border: 1px solid #cbd5e2;
+    border-bottom-color: #cbd5e2;
+    border-radius: 8px 8px 0 0;
+    background: #e9edf3;
+    color: #4e5b70;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.aacps-wrap .nav-tab:hover,
+.aacps-wrap .nav-tab:focus {
+    background: #f4f7fb;
+    border-color: #aebed1;
+    color: var(--jmdl-navy);
+    box-shadow: none;
+}
+
+.aacps-wrap .nav-tab-active,
+.aacps-wrap .nav-tab-active:hover,
+.aacps-wrap .nav-tab-active:focus {
+    background: #fff;
+    border-color: #aebed1;
+    border-bottom-color: #fff;
+    color: #111827;
+    box-shadow: none;
+}
+
+.aacps-status-card,
+.aacps-card,
+.aacps-shared-extra-pool,
+.aacps-wrap .postbox {
+    border-color: var(--jmdl-border);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(22, 49, 84, .045);
+}
+
+.aacps-status-card,
+.aacps-card {
+    background: var(--jmdl-surface);
+}
+
+.aacps-status-card {
+    padding: 22px 24px;
+    min-height: 88px;
+    justify-content: center;
+}
+
+.aacps-card {
+    padding: 28px;
+    margin: 20px 0;
+}
+
+.aacps-card > h2:first-child,
+.aacps-card-heading h2 {
+    color: var(--jmdl-text);
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 650;
+}
+
+.aacps-wrap .description,
+.aacps-wrap small,
+.aacps-wrap .aacps-check small,
+.aacps-wrap .aacps-services small,
+.aacps-wrap .aacps-confirm-form small {
+    color: var(--jmdl-muted);
+}
+
+.aacps-wrap input[type="text"],
+.aacps-wrap input[type="email"],
+.aacps-wrap input[type="number"],
+.aacps-wrap input[type="search"],
+.aacps-wrap input[type="url"],
+.aacps-wrap input[type="password"],
+.aacps-wrap input[type="date"],
+.aacps-wrap input[type="time"],
+.aacps-wrap select,
+.aacps-wrap textarea {
+    box-sizing: border-box;
+    min-height: 42px;
+    border: 1px solid #bdc9d8;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--jmdl-text);
+    box-shadow: none;
+}
+
+.aacps-wrap textarea {
+    min-height: 150px;
+    padding: 10px 12px;
+}
+
+.aacps-wrap select[multiple] {
+    min-height: 140px;
+}
+
+.aacps-wrap input:focus,
+.aacps-wrap select:focus,
+.aacps-wrap textarea:focus {
+    border-color: var(--jmdl-blue-strong);
+    box-shadow: 0 0 0 1px var(--jmdl-blue-strong);
+    outline: 0;
+}
+
+.aacps-wrap .button,
+.aacps-wrap .button-secondary,
+.aacps-wrap .button-primary {
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    line-height: 40px;
+    box-shadow: none;
+}
+
+.aacps-wrap .button-primary {
+    border-color: var(--jmdl-blue-strong);
+    background: var(--jmdl-blue-strong);
+    color: #fff;
+}
+
+.aacps-wrap .button-primary:hover,
+.aacps-wrap .button-primary:focus {
+    border-color: #1948bd;
+    background: #1948bd;
+    color: #fff;
+}
+
+.aacps-wrap .button:not(.button-primary):not(.button-link-delete) {
+    border-color: var(--jmdl-blue-strong);
+    background: #fff;
+    color: var(--jmdl-blue-strong);
+}
+
+.aacps-wrap .button:not(.button-primary):not(.button-link-delete):hover,
+.aacps-wrap .button:not(.button-primary):not(.button-link-delete):focus {
+    border-color: #1948bd;
+    background: var(--jmdl-blue-soft);
+    color: #1948bd;
+}
+
+.aacps-wrap .notice,
+.aacps-wrap .notice.inline {
+    margin-left: 0;
+    margin-right: 0;
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.aacps-wrap .notice p {
+    margin: .75em 0;
+}
+
+.aacps-wrap .aacps-table-wrap {
+    border: 1px solid var(--jmdl-border);
+    border-radius: 8px;
+    overflow: auto;
+    background: #fff;
+}
+
+.aacps-wrap .aacps-table-wrap table {
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+.aacps-wrap .widefat {
+    border-radius: 8px;
+    border-color: var(--jmdl-border);
+    overflow: hidden;
+}
+
+.aacps-wrap .widefat thead th,
+.aacps-wrap .widefat thead td {
+    background: #f7f9fc;
+    color: #46536a;
+    font-weight: 700;
+}
+
+.aacps-wrap .widefat td,
+.aacps-wrap .widefat th {
+    border-bottom-color: #e7edf4;
+}
+
+.aacps-check {
+    padding: 14px 0;
+}
+
+.aacps-services label,
+.aacps-shared-extra-pool {
+    border-radius: 8px;
+    border-color: var(--jmdl-border);
+    background: var(--jmdl-surface-soft);
+}
+
+.aacps-shared-extra-pool {
+    padding: 20px;
+    margin: 16px 0;
+}
+
+.aacps-safety-card {
+    border-left: 4px solid #d63638;
+}
+
+.aacps-badge,
+.aacps-mail-status {
+    border-radius: 999px;
+}
+
+.aacps-wrap input[type="checkbox"],
+.aacps-wrap input[type="radio"] {
+    border-radius: 4px;
+}
+
+@media (max-width: 782px) {
+    .aacps-wrap {
+        margin-right: 10px;
+    }
+
+    .aacps-brand-header {
+        min-height: 0;
+        padding: 22px 20px;
+    }
+
+    .aacps-brand-header h1 {
+        font-size: 23px;
+    }
+
+    .aacps-wrap .aacps-main-tabs,
+    .aacps-wrap .aacps-email-tabs {
+        gap: 6px;
+    }
+
+    .aacps-wrap .nav-tab {
+        flex: 1 1 auto;
+        text-align: center;
+    }
+
+    .aacps-card {
+        padding: 20px;
+    }
+}
+
+
+/* Shared JMDL admin-menu landing page (shown only when 2+ active JMDL
+ * plugins are grouped beneath the JMDL dashboard menu). */
+.aacps-jmdl-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+    max-width: 1100px;
+}
+
+.aacps-jmdl-hub-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 92px;
+    padding: 20px;
+    border: 1px solid var(--jmdl-border);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(22, 49, 84, .045);
+    color: var(--jmdl-navy);
+    text-decoration: none;
+}
+
+.aacps-jmdl-hub-card:hover,
+.aacps-jmdl-hub-card:focus {
+    border-color: #9bb7dc;
+    box-shadow: 0 4px 14px rgba(22, 49, 84, .10);
+    color: var(--jmdl-blue);
+}
+
+.aacps-jmdl-hub-card strong {
+    font-size: 16px;
+}
+
+.aacps-jmdl-hub-card span {
+    color: #66758b;
+    font-size: 13px;
+}
+
+/* -------------------------------------------------------------------------
+ * JMDL Xtend Suite 2.0.1-dev5 — WBAM-aligned admin frame.
+ * Presentation only: matches the JMDL/WBAM header and sidebar proportions
+ * while preserving all Xtend Suite settings and runtime behavior.
+ * ---------------------------------------------------------------------- */
+.wrap.aacps-wrap,
+.aacps-wrap {
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 20px !important;
+    box-sizing: border-box !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+
+body.aacps-jmdl-active-plugin #wpbody,
+body.aacps-jmdl-active-plugin #wpbody-content {
+    overflow-x: hidden;
+}
+
+.aacps-wrap > * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.aacps-brand-header {
+    display: block;
+    min-height: 0;
+    box-sizing: border-box;
+    margin: 16px 0 20px;
+    padding: 26px 30px;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(112deg, #12243d 0%, #173b70 72%, #2359b3 100%);
+    color: #fff;
+    box-shadow: none;
+}
+
+.aacps-brand-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.aacps-brand-title-logo {
+    display: block;
+    width: 150px;
+    height: auto;
+    max-height: 50px;
+    object-fit: contain;
+    flex: 0 0 auto;
+}
+
+.aacps-brand-header h1,
+.aacps-brand-product,
+.aacps-brand-title {
+    display: inline-block;
+    margin: 0;
+    padding: 0;
+    color: #fff;
+    font-family: inherit;
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.aacps-brand-version {
+    margin: 0;
+    color: rgba(255,255,255,.78);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.25;
+    flex: 0 0 auto;
+}
+
+.aacps-brand-subtitle {
+    margin: 10px 0 14px;
+    color: #c7d7e9;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.aacps-brand-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    box-sizing: border-box;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #28435b;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+}
+
+/* Match the WBAM sidebar rhythm when Xtend Suite is its own top-level menu. */
+body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_aacps-settings > a.menu-top {
+    background: #315bea !important;
+    color: #fff !important;
+}
+
+body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_aacps-settings > .wp-submenu {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 4px 0 8px !important;
+    background: #111 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_aacps-settings > .wp-submenu > li > a {
+    padding: 7px 12px 7px 20px !important;
+    color: #b9b9b9 !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 1.35 !important;
+}
+
+body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_aacps-settings > .wp-submenu > li.current > a,
+body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_aacps-settings > .wp-submenu > li > a.current,
+body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_aacps-settings > .wp-submenu > li > a[aria-current="page"] {
+    color: #fff !important;
+    font-weight: 600 !important;
+}
+
+/* Keep grouped JMDL/standalone icon proportions identical to WBAM. */
+#adminmenu #toplevel_page_jmdl > a.menu-top .wp-menu-image,
+#adminmenu #toplevel_page_aacps-settings > a.menu-top .wp-menu-image {
+    width: 36px !important;
+    height: 34px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+}
+
+#adminmenu #toplevel_page_jmdl > a.menu-top .wp-menu-image img,
+#adminmenu #toplevel_page_aacps-settings > a.menu-top .wp-menu-image img {
+    display: block !important;
+    position: static !important;
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
+    max-width: 20px !important;
+    max-height: 20px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    object-fit: contain !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+}
+
+#adminmenu #toplevel_page_jmdl > a.menu-top .wp-menu-image:before,
+#adminmenu #toplevel_page_aacps-settings > a.menu-top .wp-menu-image:before {
+    display: none !important;
+    content: none !important;
+}
+
+@media (max-width: 782px) {
+    .wrap.aacps-wrap,
+    .aacps-wrap {
+        padding-right: 10px !important;
+    }
+
+    .aacps-brand-header {
+        padding: 22px;
+    }
+
+    .aacps-brand-title-row {
+        gap: 8px;
+    }
+
+    .aacps-brand-title-logo {
+        width: 120px;
+        max-height: 40px;
+    }
+
+    .aacps-brand-header h1,
+    .aacps-brand-product,
+    .aacps-brand-title {
+        font-size: 23px;
+    }
+
+    body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_aacps-settings > .wp-submenu {
+        position: absolute !important;
+        left: 100% !important;
+        top: -1px !important;
+        display: none !important;
+        width: 220px !important;
+        min-width: 220px !important;
+        box-shadow: 0 3px 5px rgba(0,0,0,.2) !important;
+    }
+}
+
+
+/* -------------------------------------------------------------------------
+ * JMDL Xtend Suite 2.0.1 — persistent shared JMDL plugin submenu.
+ * Match WBAM: while Xtend Suite is the active JMDL plugin, keep the grouped
+ * plugin links visibly stacked below the JMDL parent instead of fly-out only.
+ * Folded/mobile WordPress admin keeps the native fly-out behavior.
+ * ---------------------------------------------------------------------- */
+body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_jmdl > a.menu-top {
+    background: #315bea !important;
+    color: #fff !important;
+}
+
+body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_jmdl > .wp-submenu,
+body.aacps-jmdl-active-plugin #adminmenu:has(> li.menu-top:hover:not(#toplevel_page_jmdl)) #toplevel_page_jmdl > .wp-submenu {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 160px !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 4px 0 8px !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    z-index: 1 !important;
+    background: #111 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_jmdl > .wp-submenu > li > a {
+    padding: 7px 12px 7px 14px !important;
+    color: #b9b9b9 !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+}
+
+body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_jmdl > .wp-submenu > li.current > a,
+body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_jmdl > .wp-submenu > li > a.current,
+body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_jmdl > .wp-submenu > li > a[aria-current="page"] {
+    background: transparent !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+/* Native WordPress fly-outs remain above the persistent JMDL submenu. */
+body.aacps-jmdl-active-plugin #adminmenu > li.menu-top.opensub:not(#toplevel_page_jmdl),
+body.aacps-jmdl-active-plugin #adminmenu > li.menu-top:hover:not(#toplevel_page_jmdl),
+body.aacps-jmdl-active-plugin #adminmenu > li.menu-top:focus-within:not(#toplevel_page_jmdl) {
+    position: relative !important;
+    z-index: 100010 !important;
+}
+
+body.aacps-jmdl-active-plugin #adminmenu > li.menu-top.opensub:not(#toplevel_page_jmdl) > .wp-submenu,
+body.aacps-jmdl-active-plugin #adminmenu > li.menu-top:hover:not(#toplevel_page_jmdl) > .wp-submenu,
+body.aacps-jmdl-active-plugin #adminmenu > li.menu-top:focus-within:not(#toplevel_page_jmdl) > .wp-submenu {
+    z-index: 100011 !important;
+    pointer-events: auto !important;
+}
+
+/* Preserve native WordPress folded/mobile menu behavior. */
+body.folded.aacps-jmdl-active-plugin #adminmenu #toplevel_page_jmdl > .wp-submenu {
+    position: absolute !important;
+    display: none !important;
+    width: 220px !important;
+    max-width: none !important;
+}
+
+@media (max-width: 782px) {
+    body.aacps-jmdl-active-plugin #adminmenu #toplevel_page_jmdl > .wp-submenu {
+        position: absolute !important;
+        display: none !important;
+        width: 220px !important;
+        max-width: none !important;
+    }
+}
