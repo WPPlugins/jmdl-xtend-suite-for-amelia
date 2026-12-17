@@ -31,6 +31,7 @@ class AACPS_Calendar {
     public static function defaults() {
         return array(
             'enabled' => 0,
+            'compact_layout' => 0,
             'cancelled' => '#dc2626',
             'pending' => '#f97316',
             'paid' => '#16a34a',
@@ -51,6 +52,7 @@ class AACPS_Calendar {
         $settings = $defaults;
         $input = is_array($input) ? $input : array();
         $settings['enabled'] = empty($input['enabled']) ? 0 : 1;
+        $settings['compact_layout'] = empty($input['compact_layout']) ? 0 : 1;
 
         foreach (array('cancelled', 'pending', 'paid', 'approved') as $key) {
             $value = isset($input[$key]) ? trim((string) $input[$key]) : $defaults[$key];
@@ -104,7 +106,8 @@ class AACPS_Calendar {
             return;
         }
 
-        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $page = (isset($_GET['page']) && is_string($_GET['page'])) ? sanitize_key(wp_unslash($_GET['page'])) : '';
         if (!in_array($page, array('aacps-settings', 'aacps-settings-fallback', 'plugins'), true)) {
             return;
         }
@@ -115,8 +118,10 @@ class AACPS_Calendar {
     }
 
     public function enqueue_assets($hook_suffix) {
-        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
-        $tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $page = (isset($_GET['page']) && is_string($_GET['page'])) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $tab = (isset($_GET['tab']) && is_string($_GET['tab'])) ? sanitize_key(wp_unslash($_GET['tab'])) : '';
         $is_settings = in_array($page, array('aacps-settings', 'aacps-settings-fallback'), true);
         $is_calendar_settings = $is_settings && $tab === 'calendar';
 
@@ -140,6 +145,7 @@ class AACPS_Calendar {
             ),
             'enabled' => !empty($settings['enabled']),
             'paintEnabled' => $is_amelia && !$is_settings && !empty($settings['enabled']),
+            'compactEnabled' => $is_amelia && !$is_settings && !empty($settings['enabled']) && !empty($settings['compact_layout']),
             'version' => AACPS_VERSION,
         ));
     }
@@ -151,7 +157,7 @@ class AACPS_Calendar {
             $wpdb->prefix . 'amelia' . ucfirst($suffix),
         );
         foreach ($candidates as $table) {
-            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) === $table) {
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) === $table) {
                 return $table;
             }
         }
@@ -178,9 +184,18 @@ class AACPS_Calendar {
         // load. Until those nodes expose appointment IDs there is nothing useful
         // to query. Return immediately instead of scanning Amelia's full live
         // booking history and competing with the native calendar request.
-        $requested_ids = isset($_POST['ids']) && is_array($_POST['ids'])
-            ? array_values(array_unique(array_filter(array_map('absint', wp_unslash($_POST['ids'])))))
-            : array();
+        $requested_ids = array();
+        if (isset($_POST['ids']) && is_array($_POST['ids'])) {
+            // Validate each raw value before integer conversion; reject arrays and non-digit strings.
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each array element is strictly validated below, then converted using absint before the prepared query.
+            $raw_ids = wp_unslash($_POST['ids']);
+            foreach ($raw_ids as $id) {
+                if ((is_int($id) && $id > 0) || (is_string($id) && ctype_digit($id))) {
+                    $requested_ids[] = absint($id);
+                }
+            }
+            $requested_ids = array_values(array_unique(array_filter($requested_ids)));
+        }
         if (empty($requested_ids)) {
             wp_send_json_success(array(
                 'events' => array(),
@@ -201,6 +216,7 @@ class AACPS_Calendar {
             wp_send_json_error(array('message' => __('Amelia tables were not found.', 'jmdl-xtend-suite-for-amelia')));
         }
 
+        // Only literal %d tokens are interpolated; all identifiers and IDs are bound below.
         $placeholders = implode(',', array_fill(0, count($requested_ids), '%d'));
         if ($payments) {
             $args = array_merge(array($appointments, $bookings, $payments), $requested_ids);

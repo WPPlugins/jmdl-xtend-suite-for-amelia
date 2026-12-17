@@ -229,10 +229,11 @@ class AACPS_Plugin {
      * Shared Amelia-admin request detection used by display-only modules.
      */
     public static function is_amelia_admin_request() {
-        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $page = (isset($_GET['page']) && is_string($_GET['page'])) ? sanitize_key(wp_unslash($_GET['page'])) : '';
         $screen = function_exists('get_current_screen') ? get_current_screen() : null;
         $screen_id = $screen && !empty($screen->id) ? strtolower((string) $screen->id) : '';
-        $request_uri = isset($_SERVER['REQUEST_URI']) ? strtolower((string) wp_unslash($_SERVER['REQUEST_URI'])) : '';
+        $request_uri = isset($_SERVER['REQUEST_URI']) ? strtolower(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI']))) : '';
 
         return ($page && (strpos($page, 'wpamelia') !== false || strpos($page, 'amelia') !== false))
             || strpos($screen_id, 'wpamelia') !== false

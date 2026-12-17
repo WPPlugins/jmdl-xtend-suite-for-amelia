@@ -425,7 +425,8 @@ class AACPS_Admin {
      * @return string|null
      */
     public function jmdl_submenu_file($submenu_file) {
-        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $page = (isset($_GET['page']) && is_string($_GET['page'])) ? sanitize_key(wp_unslash($_GET['page'])) : '';
         if ($page !== '' && in_array($page, $this->jmdl_hidden_top_level_slugs, true)) {
             return $page;
         }
@@ -442,7 +443,8 @@ class AACPS_Admin {
         if (empty($this->jmdl_hidden_top_level_slugs)) {
             return false;
         }
-        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $page = (isset($_GET['page']) && is_string($_GET['page'])) ? sanitize_key(wp_unslash($_GET['page'])) : '';
         if ($page !== '' && in_array($page, $this->jmdl_hidden_top_level_slugs, true)) {
             return true;
         }
@@ -497,7 +499,8 @@ class AACPS_Admin {
      * @return string
      */
     public function admin_body_class($classes) {
-        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $page = (isset($_GET['page']) && is_string($_GET['page'])) ? sanitize_key(wp_unslash($_GET['page'])) : '';
 
         if ($page === 'aacps-settings' || $page === 'aacps-settings-fallback' || strpos($page, 'aacps-settings-') === 0) {
             $classes = trim($classes . ' aacps-jmdl-active-plugin');
@@ -516,10 +519,13 @@ class AACPS_Admin {
     }
 
     public function enqueue_assets($hook_suffix) {
-        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $page = (isset($_GET['page']) && is_string($_GET['page'])) ? sanitize_key(wp_unslash($_GET['page'])) : '';
         $is_settings = $page === 'aacps-settings' || $page === 'aacps-settings-fallback' || strpos($page, 'aacps-settings-') === 0;
         $settings_tab = $this->tab_from_page_slug($page);
-        if (isset($_GET['tab'])) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        if ((isset($_GET['tab']) && is_string($_GET['tab']))) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab selection; scalar checked by enclosing condition.
             $requested_tab = sanitize_key(wp_unslash($_GET['tab']));
             if (array_key_exists($requested_tab, $this->admin_navigation_tabs())) {
                 $settings_tab = $requested_tab;
@@ -1585,7 +1591,10 @@ class AACPS_Admin {
         $ok = !empty($_POST['ok']);
         $endpoint = isset($_POST['endpoint']) ? sanitize_text_field(wp_unslash($_POST['endpoint'])) : '';
         $http_status = isset($_POST['http_status']) ? absint(wp_unslash($_POST['http_status'])) : 0;
-        $response = isset($_POST['response']) ? wp_unslash($_POST['response']) : '';
+        // Preserve JSON structure for the existing response summarizer while rejecting non-scalar input.
+        $response = isset($_POST['response']) && is_string($_POST['response'])
+            ? sanitize_textarea_field(wp_unslash($_POST['response']))
+            : '';
         $error = isset($_POST['error']) ? sanitize_text_field(wp_unslash($_POST['error'])) : '';
 
         $booking = $booking_id ? $this->db->get_booking($booking_id) : null;
@@ -1744,9 +1753,12 @@ class AACPS_Admin {
     }
 
     public function save_settings() {
-        $this->authorize('aacps_save_settings');
+        $this->require_admin_capability();
+        check_admin_referer('aacps_save_settings');
 
-        $input = isset($_POST['aacps']) && is_array($_POST['aacps']) ? wp_unslash($_POST['aacps']) : array();
+        $input = isset($_POST['aacps']) && is_array($_POST['aacps'])
+            ? map_deep(wp_unslash($_POST['aacps']), 'sanitize_text_field')
+            : array();
         $defaults = AACPS_Plugin::defaults();
         $settings = AACPS_Plugin::get_settings();
 
@@ -1771,20 +1783,20 @@ class AACPS_Admin {
             'preserve_payment_datetime',
         );
         foreach ($checkboxes as $key) {
-            $settings[$key] = empty($input[$key]) ? 0 : 1;
+            $settings[$key] = isset($input[$key]) && is_string($input[$key]) && !empty($input[$key]) ? 1 : 0;
         }
 
-        $settings['max_reconcile_per_run'] = AACPS_Plugin::normalize_reconcile_limit(isset($input['max_reconcile_per_run']) ? $input['max_reconcile_per_run'] : $defaults['max_reconcile_per_run']);
+        $settings['max_reconcile_per_run'] = AACPS_Plugin::normalize_reconcile_limit(isset($input['max_reconcile_per_run']) && is_string($input['max_reconcile_per_run']) ? $input['max_reconcile_per_run'] : $defaults['max_reconcile_per_run']);
 
-        $cron = isset($input['cron_interval']) ? sanitize_key($input['cron_interval']) : $defaults['cron_interval'];
+        $cron = isset($input['cron_interval']) && is_string($input['cron_interval']) ? sanitize_key($input['cron_interval']) : $defaults['cron_interval'];
         $settings['cron_interval'] = in_array($cron, array('aacps_five_minutes', 'aacps_fifteen_minutes', 'hourly'), true) ? $cron : 'aacps_five_minutes';
 
-        $gateway = isset($input['default_gateway']) ? sanitize_text_field($input['default_gateway']) : $defaults['default_gateway'];
+        $gateway = isset($input['default_gateway']) && is_string($input['default_gateway']) ? sanitize_text_field($input['default_gateway']) : $defaults['default_gateway'];
         $settings['default_gateway'] = in_array($gateway, array('onSite', 'payPal', 'stripe', 'wc', 'mollie', 'razorpay'), true) ? $gateway : 'onSite';
 
         $settings['service_ids'] = array();
         if (!empty($input['service_ids']) && is_array($input['service_ids'])) {
-            $settings['service_ids'] = array_values(array_unique(array_filter(array_map('absint', $input['service_ids']))));
+            $settings['service_ids'] = array_values(array_unique(array_filter(array_map('absint', array_filter($input['service_ids'], 'is_string')))));
         }
 
         // Stable 1.8.40 safety behavior: Xtend Suite never creates missing
@@ -1798,20 +1810,23 @@ class AACPS_Admin {
     }
 
     public function save_auto_cancel_settings() {
-        $this->authorize('aacps_save_auto_cancel_settings');
+        $this->require_admin_capability();
+        check_admin_referer('aacps_save_auto_cancel_settings');
 
-        $input = isset($_POST['aacps']) && is_array($_POST['aacps']) ? wp_unslash($_POST['aacps']) : array();
+        $input = isset($_POST['aacps']) && is_array($_POST['aacps'])
+            ? map_deep(wp_unslash($_POST['aacps']), 'sanitize_text_field')
+            : array();
         $defaults = AACPS_Plugin::defaults();
         $settings = AACPS_Plugin::get_settings();
 
         foreach (array('auto_cancel_enabled', 'cancel_only_unpaid', 'protect_paid', 'protect_partially_paid') as $key) {
-            $settings[$key] = empty($input[$key]) ? 0 : 1;
+            $settings[$key] = isset($input[$key]) && is_string($input[$key]) && !empty($input[$key]) ? 1 : 0;
         }
 
-        $settings['auto_cancel_after_value'] = max(1, absint(isset($input['auto_cancel_after_value']) ? $input['auto_cancel_after_value'] : $defaults['auto_cancel_after_value']));
-        $unit = isset($input['auto_cancel_after_unit']) ? sanitize_key($input['auto_cancel_after_unit']) : $defaults['auto_cancel_after_unit'];
+        $settings['auto_cancel_after_value'] = max(1, absint(isset($input['auto_cancel_after_value']) && is_string($input['auto_cancel_after_value']) ? $input['auto_cancel_after_value'] : $defaults['auto_cancel_after_value']));
+        $unit = isset($input['auto_cancel_after_unit']) && is_string($input['auto_cancel_after_unit']) ? sanitize_key($input['auto_cancel_after_unit']) : $defaults['auto_cancel_after_unit'];
         $settings['auto_cancel_after_unit'] = in_array($unit, array('minutes', 'hours', 'days'), true) ? $unit : 'hours';
-        $settings['max_auto_cancel_per_run'] = max(1, min(100, absint(isset($input['max_auto_cancel_per_run']) ? $input['max_auto_cancel_per_run'] : $defaults['max_auto_cancel_per_run'])));
+        $settings['max_auto_cancel_per_run'] = max(1, min(100, absint(isset($input['max_auto_cancel_per_run']) && is_string($input['max_auto_cancel_per_run']) ? $input['max_auto_cancel_per_run'] : $defaults['max_auto_cancel_per_run'])));
 
         update_option('aacps_settings', $settings, false);
         AACPS_Cron::reschedule();
@@ -1820,18 +1835,20 @@ class AACPS_Admin {
     }
 
     public function save_notification_settings() {
-        $this->authorize('aacps_save_notification_settings');
+        $this->require_admin_capability();
+        check_admin_referer('aacps_save_notification_settings');
 
-        $input = isset($_POST['aacps']) && is_array($_POST['aacps']) ? wp_unslash($_POST['aacps']) : array();
+        // Email lists are sanitized address by address below, preserving valid email punctuation and separators.
+        $input = isset($_POST['aacps']) && is_array($_POST['aacps']) ? wp_unslash($_POST['aacps']) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each consumed field is validated or sanitized before storage.
         $settings = AACPS_Plugin::get_settings();
 
         // The master copy switch is intentionally unchecked by default on new
         // installations. Existing sites retain their saved value on upgrade.
         foreach (array('employee_bcc_enabled', 'employee_bcc_only_employee_notifications', 'duplicate_email_guard_enabled') as $key) {
-            $settings[$key] = empty($input[$key]) ? 0 : 1;
+            $settings[$key] = isset($input[$key]) && is_string($input[$key]) && !empty($input[$key]) ? 1 : 0;
         }
 
-        $settings['global_bcc_emails'] = $this->sanitize_email_list(isset($input['global_bcc_emails']) ? $input['global_bcc_emails'] : '');
+        $settings['global_bcc_emails'] = $this->sanitize_email_list(isset($input['global_bcc_emails']) && is_string($input['global_bcc_emails']) ? $input['global_bcc_emails'] : '');
         $global_bcc = $settings['global_bcc_emails'] !== ''
             ? preg_split('/\s*,\s*/', $settings['global_bcc_emails'], -1, PREG_SPLIT_NO_EMPTY)
             : array();
@@ -1839,6 +1856,9 @@ class AACPS_Admin {
         $settings['employee_bcc_map'] = array();
         if (!empty($input['employee_bcc_map']) && is_array($input['employee_bcc_map'])) {
             foreach ($input['employee_bcc_map'] as $employee_id => $emails) {
+                if (!is_string($emails)) {
+                    continue;
+                }
                 $employee_id = absint($employee_id);
                 $emails = $this->sanitize_email_list($emails);
                 $mapped_bcc = $emails !== ''
@@ -1857,26 +1877,31 @@ class AACPS_Admin {
     }
 
     public function save_maintenance_settings() {
-        $this->authorize('aacps_save_maintenance_settings');
+        $this->require_admin_capability();
+        check_admin_referer('aacps_save_maintenance_settings');
         $input = isset($_POST['aacps_maintenance']) && is_array($_POST['aacps_maintenance'])
-            ? wp_unslash($_POST['aacps_maintenance'])
+            ? wp_unslash($_POST['aacps_maintenance']) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Scalar fields are filtered below and sanitized by AACPS_Maintenance::sanitize_settings, including allowed message HTML.
             : array();
+        $input = array_filter($input, 'is_string');
         $settings = AACPS_Maintenance::sanitize_settings($input);
         update_option(AACPS_Maintenance::OPTION, $settings, false);
         $this->redirect_to_tab('maintenance_settings_saved', 'maintenance');
     }
 
     public function save_calendar_settings() {
-        $this->authorize('aacps_save_calendar_settings');
+        $this->require_admin_capability();
+        check_admin_referer('aacps_save_calendar_settings');
         $input = isset($_POST['aacps_calendar']) && is_array($_POST['aacps_calendar'])
-            ? wp_unslash($_POST['aacps_calendar'])
+            ? map_deep(wp_unslash($_POST['aacps_calendar']), 'sanitize_text_field')
             : array();
+        $input = array_filter($input, 'is_string');
         $this->calendar->save_settings($input);
         $this->redirect_to_tab('calendar_settings_saved', 'calendar');
     }
 
     public function run_reconcile() {
-        $this->authorize('aacps_run_reconcile');
+        $this->require_admin_capability();
+        check_admin_referer('aacps_run_reconcile');
         $preview = $this->sync->preview_reconcile(100);
         $token = wp_generate_password(24, false, false);
         $preview['token'] = $token;
@@ -1885,14 +1910,15 @@ class AACPS_Admin {
     }
 
     public function apply_reconcile() {
-        $this->authorize('aacps_apply_reconcile');
+        $this->require_admin_capability();
+        check_admin_referer('aacps_apply_reconcile');
         $settings = AACPS_Plugin::get_settings();
         if (!empty($settings['production_lock']) || !empty($settings['test_mode'])) {
             wp_die(esc_html__('Unlock automation and disable Test mode before applying repairs.', 'jmdl-xtend-suite-for-amelia'));
         }
         $preview = get_transient($this->reconcile_preview_key());
-        $token = isset($_POST['preview_token']) ? sanitize_text_field(wp_unslash($_POST['preview_token'])) : '';
-        $phrase = isset($_POST['confirmation_phrase']) ? strtoupper(trim(sanitize_text_field(wp_unslash($_POST['confirmation_phrase'])))) : '';
+        $token = isset($_POST['preview_token']) && is_string($_POST['preview_token']) ? sanitize_text_field(wp_unslash($_POST['preview_token'])) : '';
+        $phrase = isset($_POST['confirmation_phrase']) && is_string($_POST['confirmation_phrase']) ? strtoupper(trim(sanitize_text_field(wp_unslash($_POST['confirmation_phrase'])))) : '';
         if (!is_array($preview) || empty($preview['token']) || !hash_equals((string) $preview['token'], $token)) {
             wp_die(esc_html__('The repair preview expired. Generate a new preview before applying changes.', 'jmdl-xtend-suite-for-amelia'));
         }
@@ -1908,7 +1934,8 @@ class AACPS_Admin {
     }
 
     public function run_auto_cancel() {
-        $this->authorize('aacps_run_auto_cancel');
+        $this->require_admin_capability();
+        check_admin_referer('aacps_run_auto_cancel');
         $preview = $this->sync->preview_auto_cancel(500);
         $token = wp_generate_password(24, false, false);
         $preview['token'] = $token;
@@ -1917,14 +1944,15 @@ class AACPS_Admin {
     }
 
     public function apply_auto_cancel() {
-        $this->authorize('aacps_apply_auto_cancel');
+        $this->require_admin_capability();
+        check_admin_referer('aacps_apply_auto_cancel');
         $settings = AACPS_Plugin::get_settings();
         if (!empty($settings['production_lock']) || !empty($settings['test_mode'])) {
             wp_die(esc_html__('Unlock automation and disable Test mode before applying auto-cancel.', 'jmdl-xtend-suite-for-amelia'));
         }
         $preview = get_transient($this->cancel_preview_key());
-        $token = isset($_POST['preview_token']) ? sanitize_text_field(wp_unslash($_POST['preview_token'])) : '';
-        $phrase = isset($_POST['confirmation_phrase']) ? strtoupper(trim(sanitize_text_field(wp_unslash($_POST['confirmation_phrase'])))) : '';
+        $token = isset($_POST['preview_token']) && is_string($_POST['preview_token']) ? sanitize_text_field(wp_unslash($_POST['preview_token'])) : '';
+        $phrase = isset($_POST['confirmation_phrase']) && is_string($_POST['confirmation_phrase']) ? strtoupper(trim(sanitize_text_field(wp_unslash($_POST['confirmation_phrase'])))) : '';
         if (!is_array($preview) || empty($preview['token']) || !hash_equals((string) $preview['token'], $token)) {
             wp_die(esc_html__('The auto-cancel preview expired. Generate a new preview before applying changes.', 'jmdl-xtend-suite-for-amelia'));
         }
@@ -1937,9 +1965,10 @@ class AACPS_Admin {
     }
 
     public function unlock_automation() {
-        $this->authorize('aacps_unlock_automation');
-        $phrase = isset($_POST['confirmation_phrase']) ? strtoupper(trim(sanitize_text_field(wp_unslash($_POST['confirmation_phrase'])))) : '';
-        $acks = !empty($_POST['backup_ack']) && !empty($_POST['preview_ack']) && !empty($_POST['live_ack']);
+        $this->require_admin_capability();
+        check_admin_referer('aacps_unlock_automation');
+        $phrase = isset($_POST['confirmation_phrase']) && is_string($_POST['confirmation_phrase']) ? strtoupper(trim(sanitize_text_field(wp_unslash($_POST['confirmation_phrase'])))) : '';
+        $acks = (!empty($_POST['backup_ack']) && is_string($_POST['backup_ack'])) && (!empty($_POST['preview_ack']) && is_string($_POST['preview_ack'])) && (!empty($_POST['live_ack']) && is_string($_POST['live_ack']));
         if ($phrase !== 'ENABLE LIVE AUTOMATION' || !$acks) {
             wp_die(esc_html__('Safety confirmation was incomplete. Automation remains locked.', 'jmdl-xtend-suite-for-amelia'));
         }
@@ -1954,7 +1983,8 @@ class AACPS_Admin {
     }
 
     public function lock_automation() {
-        $this->authorize('aacps_lock_automation');
+        $this->require_admin_capability();
+        check_admin_referer('aacps_lock_automation');
         $settings = AACPS_Plugin::get_settings();
         $settings['production_lock'] = 1;
         update_option('aacps_settings', $settings, false);
@@ -1971,7 +2001,8 @@ class AACPS_Admin {
     }
 
     public function clear_logs() {
-        $this->authorize('aacps_clear_logs');
+        $this->require_admin_capability();
+        check_admin_referer('aacps_clear_logs');
         $this->db->clear_audit_logs();
         // Operational sync diagnostics are kept in a separate internal table.
         // Clear them together so the suite does not retain stale diagnostic data.
@@ -1980,7 +2011,8 @@ class AACPS_Admin {
     }
 
     public function clear_email_logs() {
-        $this->authorize('aacps_clear_email_logs');
+        $this->require_admin_capability();
+        check_admin_referer('aacps_clear_email_logs');
         $this->db->clear_email_logs();
         $this->redirect_to_tab('email_logs_cleared', 'email-logs');
     }
@@ -1997,11 +2029,10 @@ class AACPS_Admin {
         return implode(', ', array_values(array_unique($emails)));
     }
 
-    private function authorize($nonce_action) {
+    private function require_admin_capability() {
         if (!current_user_can('manage_options')) {
             wp_die(esc_html__('You are not allowed to perform this action.', 'jmdl-xtend-suite-for-amelia'));
         }
-        check_admin_referer($nonce_action);
     }
 
     private function redirect($notice, array $counts = array()) {
@@ -2046,9 +2077,11 @@ class AACPS_Admin {
         $wp_cron_disabled = defined('DISABLE_WP_CRON') && DISABLE_WP_CRON;
         $last_reconcile = get_option('aacps_last_reconciliation', array());
         $last_cancel = get_option('aacps_last_auto_cancel', array());
-        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : 'aacps-settings';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $page = (isset($_GET['page']) && is_string($_GET['page'])) ? sanitize_key(wp_unslash($_GET['page'])) : 'aacps-settings';
         $page_tab = $this->tab_from_page_slug($page);
-        $active_tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : ($page_tab !== '' ? $page_tab : 'settings');
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $active_tab = (isset($_GET['tab']) && is_string($_GET['tab'])) ? sanitize_key(wp_unslash($_GET['tab'])) : ($page_tab !== '' ? $page_tab : 'settings');
         if (!array_key_exists($active_tab, $this->admin_navigation_tabs())) {
             $active_tab = 'settings';
         }
@@ -2528,6 +2561,11 @@ class AACPS_Admin {
                     <span><strong><?php esc_html_e('Enable calendar status colors', 'jmdl-xtend-suite-for-amelia'); ?></strong><small><?php esc_html_e('Applies only inside Amelia admin calendar views.', 'jmdl-xtend-suite-for-amelia'); ?></small></span>
                 </label>
 
+                <label class="aacps-check aacps-calendar-enable" style="margin-top:16px;">
+                    <input type="checkbox" name="aacps_calendar[compact_layout]" value="1" <?php checked(!empty($settings['compact_layout'])); ?>>
+                    <span><strong><?php esc_html_e('Compact Calendar Layout', 'jmdl-xtend-suite-for-amelia'); ?></strong><small><?php esc_html_e('Optional compact styling for timed bookings. Off by default; disable to preserve Amelia’s original calendar layout.', 'jmdl-xtend-suite-for-amelia'); ?></small></span>
+                </label>
+
                 <table class="form-table aacps-calendar-color-table" role="presentation"><tbody>
                 <?php foreach ($statuses as $key => $label) : ?>
                     <tr>
@@ -2550,12 +2588,16 @@ class AACPS_Admin {
     }
 
     private function render_activity_log_page() {
-        $username_search = isset($_GET['activity_username']) ? sanitize_text_field(wp_unslash($_GET['activity_username'])) : '';
-        $role_search = isset($_GET['activity_role']) ? sanitize_text_field(wp_unslash($_GET['activity_role'])) : '';
-        $reference_search = isset($_GET['activity_reference']) ? sanitize_text_field(wp_unslash($_GET['activity_reference'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $username_search = (isset($_GET['activity_username']) && is_string($_GET['activity_username'])) ? sanitize_text_field(wp_unslash($_GET['activity_username'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $role_search = (isset($_GET['activity_role']) && is_string($_GET['activity_role'])) ? sanitize_text_field(wp_unslash($_GET['activity_role'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $reference_search = (isset($_GET['activity_reference']) && is_string($_GET['activity_reference'])) ? sanitize_text_field(wp_unslash($_GET['activity_reference'])) : '';
         $reference_search = preg_replace('/^\s*(?:reference\s*(?:number|no\.?)?\s*)?#?\s*/i', '', $reference_search);
         $reference_search = trim((string) $reference_search);
-        $action_search = isset($_GET['activity_action']) ? sanitize_key(wp_unslash($_GET['activity_action'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $action_search = (isset($_GET['activity_action']) && is_string($_GET['activity_action'])) ? sanitize_key(wp_unslash($_GET['activity_action'])) : '';
         $allowed_actions = array('booking_added', 'booking_edited', 'booking_deleted', 'status_changed');
         if (!in_array($action_search, $allowed_actions, true)) {
             $action_search = '';
@@ -2670,15 +2712,18 @@ class AACPS_Admin {
     }
 
     private function render_email_logs_page() {
-        $audience = isset($_GET['audience']) ? sanitize_key(wp_unslash($_GET['audience'])) : 'admin';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $audience = (isset($_GET['audience']) && is_string($_GET['audience'])) ? sanitize_key(wp_unslash($_GET['audience'])) : 'admin';
         if (!in_array($audience, array('admin', 'customer'), true)) {
             $audience = 'admin';
         }
 
-        $reference_search = isset($_GET['reference']) ? sanitize_text_field(wp_unslash($_GET['reference'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $reference_search = (isset($_GET['reference']) && is_string($_GET['reference'])) ? sanitize_text_field(wp_unslash($_GET['reference'])) : '';
         $reference_search = preg_replace('/^\s*(?:reference\s*(?:number|no\.?)?\s*)?#?\s*/i', '', $reference_search);
         $reference_search = trim((string) $reference_search);
-        $email_search = isset($_GET['email']) ? sanitize_text_field(wp_unslash($_GET['email'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only navigation or display filter; no state change.
+        $email_search = (isset($_GET['email']) && is_string($_GET['email'])) ? sanitize_text_field(wp_unslash($_GET['email'])) : '';
         $email_search = trim((string) $email_search);
 
         // Any Submitted row older than the short grace period is an unresolved
@@ -2811,7 +2856,8 @@ class AACPS_Admin {
     }
 
     private function render_notice() {
-        $notice = isset($_GET['aacps_notice']) ? sanitize_key(wp_unslash($_GET['aacps_notice'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only redirect notice; does not perform the reported action.
+        $notice = (isset($_GET['aacps_notice']) && is_string($_GET['aacps_notice'])) ? sanitize_key(wp_unslash($_GET['aacps_notice'])) : '';
         if (!$notice) {
             return;
         }
@@ -2840,26 +2886,37 @@ class AACPS_Admin {
         } elseif ($notice === 'automation_locked') {
             $message = __('Production Safety Lock enabled. All Amelia booking/payment writes are paused.', 'jmdl-xtend-suite-for-amelia');
         } elseif ($notice === 'reconcile_preview') {
-            $paid = isset($_GET['aacps_approved_to_paid']) ? absint($_GET['aacps_approved_to_paid']) : 0;
-            $approved = isset($_GET['aacps_paid_to_approved']) ? absint($_GET['aacps_paid_to_approved']) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only redirect notice; does not perform the reported action.
+            $paid = (isset($_GET['aacps_approved_to_paid']) && is_string($_GET['aacps_approved_to_paid'])) ? absint($_GET['aacps_approved_to_paid']) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only redirect notice; does not perform the reported action.
+            $approved = (isset($_GET['aacps_paid_to_approved']) && is_string($_GET['aacps_paid_to_approved'])) ? absint($_GET['aacps_paid_to_approved']) : 0;
             /* translators: 1: Approved-to-Paid candidate count, 2: Paid-to-Approved candidate count. */
             $message = sprintf(__('Read-only repair preview created. Approved→Paid: %1$d; Paid→Approved: %2$d. No records were changed.', 'jmdl-xtend-suite-for-amelia'), $paid, $approved);
         } elseif ($notice === 'auto_cancel_preview') {
-            $cancel = isset($_GET['aacps_cancel']) ? absint($_GET['aacps_cancel']) : 0;
-            $protected = isset($_GET['aacps_protected']) ? absint($_GET['aacps_protected']) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only redirect notice; does not perform the reported action.
+            $cancel = (isset($_GET['aacps_cancel']) && is_string($_GET['aacps_cancel'])) ? absint($_GET['aacps_cancel']) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only redirect notice; does not perform the reported action.
+            $protected = (isset($_GET['aacps_protected']) && is_string($_GET['aacps_protected'])) ? absint($_GET['aacps_protected']) : 0;
             /* translators: 1: bookings that would be canceled, 2: protected bookings. */
             $message = sprintf(__('Read-only auto-cancel preview created. Would cancel: %1$d; protected: %2$d. No bookings were changed.', 'jmdl-xtend-suite-for-amelia'), $cancel, $protected);
         } elseif ($notice === 'reconcile_done') {
-            $paid = isset($_GET['aacps_approved_to_paid']) ? absint($_GET['aacps_approved_to_paid']) : 0;
-            $approved = isset($_GET['aacps_paid_to_approved']) ? absint($_GET['aacps_paid_to_approved']) : 0;
-            $skipped = isset($_GET['aacps_skipped']) ? absint($_GET['aacps_skipped']) : 0;
-            $deferred = isset($_GET['aacps_deferred']) ? absint($_GET['aacps_deferred']) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only redirect notice; does not perform the reported action.
+            $paid = (isset($_GET['aacps_approved_to_paid']) && is_string($_GET['aacps_approved_to_paid'])) ? absint($_GET['aacps_approved_to_paid']) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only redirect notice; does not perform the reported action.
+            $approved = (isset($_GET['aacps_paid_to_approved']) && is_string($_GET['aacps_paid_to_approved'])) ? absint($_GET['aacps_paid_to_approved']) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only redirect notice; does not perform the reported action.
+            $skipped = (isset($_GET['aacps_skipped']) && is_string($_GET['aacps_skipped'])) ? absint($_GET['aacps_skipped']) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only redirect notice; does not perform the reported action.
+            $deferred = (isset($_GET['aacps_deferred']) && is_string($_GET['aacps_deferred'])) ? absint($_GET['aacps_deferred']) : 0;
             /* translators: 1: Approved-to-Paid changes, 2: Paid-to-Approved changes, 3: deferred count, 4: skipped count. */
             $message = sprintf(__('Previewed reconciliation finished. Approved→Paid: %1$d; Paid→Approved: %2$d; deferred by the per-run safety cap: %3$d; skipped after revalidation: %4$d.', 'jmdl-xtend-suite-for-amelia'), $paid, $approved, $deferred, $skipped);
         } elseif ($notice === 'auto_cancel_done') {
-            $canceled = isset($_GET['aacps_canceled']) ? absint($_GET['aacps_canceled']) : 0;
-            $protected = isset($_GET['aacps_protected']) ? absint($_GET['aacps_protected']) : 0;
-            $skipped = isset($_GET['aacps_skipped']) ? absint($_GET['aacps_skipped']) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only redirect notice; does not perform the reported action.
+            $canceled = (isset($_GET['aacps_canceled']) && is_string($_GET['aacps_canceled'])) ? absint($_GET['aacps_canceled']) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only redirect notice; does not perform the reported action.
+            $protected = (isset($_GET['aacps_protected']) && is_string($_GET['aacps_protected'])) ? absint($_GET['aacps_protected']) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only redirect notice; does not perform the reported action.
+            $skipped = (isset($_GET['aacps_skipped']) && is_string($_GET['aacps_skipped'])) ? absint($_GET['aacps_skipped']) : 0;
             /* translators: 1: canceled bookings, 2: protected bookings, 3: skipped bookings. */
             $message = sprintf(__('Previewed auto-cancel finished. Canceled: %1$d; protected: %2$d; skipped after revalidation: %3$d.', 'jmdl-xtend-suite-for-amelia'), $canceled, $protected, $skipped);
         }

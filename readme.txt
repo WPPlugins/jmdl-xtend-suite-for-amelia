@@ -1,9 +1,9 @@
 === JMDL Xtend Suite for Amelia ===
 Tags: amelia, booking, appointments, inventory, automation
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +27,7 @@ The plugin is designed for booking setups that need shared inventory, configurab
 * **Created On Enhancements** - display the actual booking-created date and time in Amelia Bookings using the WordPress site timezone, with column reordering support.
 * **Created On Filter** - native-style Created On date-range filtering with multi-day ranges, page-1 results, pagination compatibility, native Amelia filter combinations, and empty-state persistence.
 * **CSV Created On Export** - use the same site-timezone Created On value in supported Amelia appointment CSV exports.
-* **Calendar Status Colors** - configure admin calendar colors for supported Amelia appointment statuses.
+* **Calendar Status Colors and Optional Compact Layout** - configure admin calendar colors for supported Amelia appointment statuses and optionally display compact timed booking cards. Compact layout is off by default.
 * **Email Logs** - separate Admin/Employee and Customer logs with timestamp, Reference #, recipient, subject, and send result. Email bodies are not stored.
 * **Pending Email Resend** - manually resend supported Pending notifications from the Amelia appointment interface.
 * **Employee Notification Copies** - optionally add configured recipients to supported admin/employee notification emails.
@@ -92,6 +92,14 @@ Not on its own. If Amelia or WordPress is configured to use an external email pr
 
 == Changelog ==
 
+= 2.0.2 =
+* Improved Calendar Status Colors compatibility with supported Amelia Lite and Premium calendar rendering.
+* Added an optional Compact Calendar Layout setting, disabled by default, for timed booking cards with single-line start time and service labels.
+* Preserved native calendar navigation, monthly layout and booking duration geometry; improved tooltip alignment for supported compact cards.
+* Limited calendar status requests to visible appointment IDs, with bounded requests and per-ID validation.
+* Improved admin form nonce checks, input validation, SQL table lookup handling, and exception message escaping.
+* Retained existing booking and payment workflows, status colors, Shared Extras, settings and logs without modifying Amelia core files.
+
 = 2.0.1 =
 * Updated the admin interface to the current JMDL design system with a full-width layout, standardized header sizing, logo treatment, spacing, and 8px radius styling.
 * Added shared JMDL menu grouping so multiple compatible JMDL plugins can appear under one JMDL parent menu.
@@ -108,6 +116,9 @@ Not on its own. If Amelia or WordPress is configured to use an external email pr
 * Public documentation and admin help text use general booking terminology rather than site-specific facility wording.
 
 == Upgrade Notice ==
+
+= 2.0.2 =
+Calendar compatibility and request-validation improvements. Compact Calendar Layout is optional and off by default; enable it in Calendar Status Colors if desired. Existing settings and logs are retained.
 
 = 2.0.1 =
 Admin UI and shared JMDL navigation update. Existing Xtend Suite settings, logs, automation rules, and Amelia integrations are retained.

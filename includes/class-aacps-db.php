@@ -467,6 +467,7 @@ class AACPS_DB {
             return $rows;
         }
 
+        // The SQL fragment contains only literal %d tokens; IDs and identifiers are bound.
         $placeholders = implode(',', array_fill(0, count($extra_ids), '%d'));
         $args = array_merge(array($extras, $extra_id_col), $extra_ids);
         $extra_rows = (array) $wpdb->get_results(
@@ -1442,6 +1443,7 @@ class AACPS_DB {
         }
 
         $emails = array_slice($emails, 0, 50);
+        // The SQL fragment contains only literal %s tokens; emails and identifiers are bound.
         $placeholders = implode(',', array_fill(0, count($emails), '%s'));
         $args = array_merge(array($id_col, $table, $email_col), $emails);
         $ids = (array) $wpdb->get_col(

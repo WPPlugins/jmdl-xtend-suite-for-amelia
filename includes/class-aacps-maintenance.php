@@ -123,7 +123,7 @@ class AACPS_Maintenance {
         }
 
         if (!defined('DONOTCACHEPAGE')) {
-            define('DONOTCACHEPAGE', true);
+            define('DONOTCACHEPAGE', true); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Shared cache-plugin interoperability constant; must retain its standard name.
         }
         nocache_headers();
     }

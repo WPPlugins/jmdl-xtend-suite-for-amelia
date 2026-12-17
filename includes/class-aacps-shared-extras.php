@@ -181,7 +181,7 @@ class AACPS_Shared_Extras {
         check_admin_referer('aacps_save_shared_extras');
 
         $raw = isset($_POST['aacps_shared_extras']) && is_array($_POST['aacps_shared_extras'])
-            ? wp_unslash($_POST['aacps_shared_extras'])
+            ? map_deep(wp_unslash($_POST['aacps_shared_extras']), 'sanitize_text_field')
             : array();
 
         $settings = array(
@@ -200,11 +200,11 @@ class AACPS_Shared_Extras {
                 continue;
             }
 
-            $name = isset($row['name']) ? sanitize_text_field($row['name']) : '';
-            $quantity = isset($row['quantity']) ? max(1, min(9999, absint($row['quantity']))) : 1;
+            $name = isset($row['name']) && is_string($row['name']) ? sanitize_text_field($row['name']) : '';
+            $quantity = isset($row['quantity']) && is_numeric($row['quantity']) ? max(1, min(9999, absint($row['quantity']))) : 1;
             $price = isset($row['price']) && is_numeric($row['price']) ? max(0, round((float) $row['price'], 2)) : 0.0;
             $extra_ids = isset($row['extra_ids']) && is_array($row['extra_ids'])
-                ? array_values(array_unique(array_filter(array_map('absint', $row['extra_ids']))))
+                ? array_values(array_unique(array_filter(array_map('absint', array_filter($row['extra_ids'], 'is_numeric')))))
                 : array();
 
             if ($name === '' && empty($extra_ids)) {
@@ -232,7 +232,7 @@ class AACPS_Shared_Extras {
             }
 
             $pool = array(
-                'id' => !empty($row['id']) ? sanitize_key($row['id']) : $this->new_pool_id(),
+                'id' => !empty($row['id']) && is_string($row['id']) ? sanitize_key($row['id']) : $this->new_pool_id(),
                 'name' => $name,
                 'quantity' => $quantity,
                 'price' => $price,
@@ -1426,12 +1426,11 @@ class AACPS_Shared_Extras {
     }
 
     private function throw_amelia_error($message) {
-        $message = esc_html((string) $message);
         $class = '\\AmeliaBooking\\Domain\\Entity\\Entities';
         if (class_exists($class)) {
-            throw new $class($message);
+            throw new $class(esc_html((string) $message));
         }
-        throw new RuntimeException($message);
+        throw new RuntimeException(esc_html((string) $message));
     }
 
     /**
@@ -1504,13 +1503,13 @@ class AACPS_Shared_Extras {
             wp_send_json_success(array('available' => true, 'pools' => array()));
         }
 
-        $raw = isset($_POST['payload']) ? wp_unslash($_POST['payload']) : '';
-        $payload = is_string($raw) ? json_decode($raw, true) : array();
+        $raw = isset($_POST['payload']) && is_string($_POST['payload']) ? wp_unslash($_POST['payload']) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Decode JSON before validating consumed dates, IDs, quantities and timezone; text sanitization would corrupt JSON.
+        $payload = json_decode($raw, true);
         if (!is_array($payload)) {
             wp_send_json_error(array('message' => __('Could not read Amelia booking data.', 'jmdl-xtend-suite-for-amelia')), 400);
         }
 
-        $mode = isset($_POST['mode']) ? sanitize_key(wp_unslash($_POST['mode'])) : 'validate';
+        $mode = isset($_POST['mode']) && is_string($_POST['mode']) ? sanitize_key(wp_unslash($_POST['mode'])) : 'validate';
         $contexts = $mode === 'stock' ? $this->extract_time_contexts($payload) : $this->extract_contexts($payload);
         if ($mode === 'stock') {
             $contexts = $this->normalize_stock_contexts_to_utc($contexts, $payload);

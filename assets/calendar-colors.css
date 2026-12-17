@@ -1,4 +1,152 @@
-/* Amelia Calendar Status Colors – applied with inline custom property for each saved colour. */
-.aacpsc-status-coloured { background: var(--aacpsc-color) !important; border-color: var(--aacpsc-color) !important; color: #fff !important; }
-.aacpsc-status-coloured *, .aacpsc-status-coloured .am-calendar-event { color: #fff !important; }
-.aacpsc-status-coloured::before, .aacpsc-status-coloured::after { border-color: #fff !important; }
+/* Amelia Calendar Status Colors – applied with an inline custom property for each saved colour.
+ *
+ * Compatibility notes:
+ * - Current Xtend Suite uses: .aacpsc-status-coloured / --aacpsc-color.
+ * - Earlier Calendar Colors integrations used: .aacps-status-coloured / --aacps-color.
+ * - Amelia paid and Lite/Free builds can put the visible card surface on
+ *   different FullCalendar/Vue descendants.
+ *
+ * Support both Xtend naming schemes and paint only the known event-card
+ * containers. Amelia's small service/status colour marker is intentionally
+ * left alone.
+ */
+
+.aacpsc-status-coloured,
+.aacps-status-coloured,
+.aacpsc-status-coloured .fc-event-main,
+.aacps-status-coloured .fc-event-main,
+.aacpsc-status-coloured .fc-event-main-frame,
+.aacps-status-coloured .fc-event-main-frame,
+.aacpsc-status-coloured .am-calendar-event,
+.aacps-status-coloured .am-calendar-event,
+.aacpsc-status-coloured .am-calendar-event__wrapper,
+.aacps-status-coloured .am-calendar-event__wrapper,
+.aacpsc-status-coloured .am-calendar-event__content,
+.aacps-status-coloured .am-calendar-event__content,
+.aacpsc-status-coloured .am-calendar__event,
+.aacps-status-coloured .am-calendar__event,
+.aacpsc-status-coloured .amd-calendar-event,
+.aacps-status-coloured .amd-calendar-event,
+.aacpsc-status-coloured .amd-calendar-event__wrapper,
+.aacps-status-coloured .amd-calendar-event__wrapper,
+.aacpsc-status-coloured .amd-calendar-event__content,
+.aacps-status-coloured .amd-calendar-event__content,
+.aacpsc-status-coloured .el-calendar-day__event,
+.aacps-status-coloured .el-calendar-day__event {
+    background: var(--aacpsc-color, var(--aacps-color)) !important;
+    background-color: var(--aacpsc-color, var(--aacps-color)) !important;
+    background-image: none !important;
+    border-color: var(--aacpsc-color, var(--aacps-color)) !important;
+    color: #fff !important;
+}
+
+.aacpsc-status-coloured *,
+.aacps-status-coloured * {
+    color: #fff !important;
+}
+
+/* Preserve Amelia's own small event/service marker. */
+.aacpsc-status-coloured::before,
+.aacpsc-status-coloured::after,
+.aacps-status-coloured::before,
+.aacps-status-coloured::after {
+    border-color: #fff !important;
+}
+
+/* Compact timed cards without changing the calendar's duration geometry. */
+body.aacps-compact-layout .fc-timegrid-event.aacps-compact-event .aacps-compact-time { display: none !important; }
+body.aacps-compact-layout .fc-timegrid-event.aacps-compact-event .aacps-compact-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+    min-width: 0;
+    max-width: 100%;
+}
+body.aacps-compact-layout .fc-timegrid-event.aacps-compact-event [data-aacps-start]::before {
+    content: attr(data-aacps-start) " ";
+    font-weight: inherit;
+}
+body.aacps-compact-layout .fc-timegrid-event.aacps-compact-event:not(.aacps-custom-card-surface) .fc-event-main { padding: 2px 4px; }
+
+/* Only adjust the native custom card's label row; keep harness sizing,
+   resize handles and the separate tooltip untouched. */
+body.aacps-compact-layout .fc-timegrid-event.aacps-compact-event .amd-calendar-event__content,
+body.aacps-compact-layout .fc-timegrid-event.aacps-compact-event .am-calendar-event__content {
+    min-width: 0;
+}
+body.aacps-compact-layout .fc-timegrid-event.aacps-compact-event .amd-calendar-event__content > div:not([class*="color-placeholder"]),
+body.aacps-compact-layout .fc-timegrid-event.aacps-compact-event .am-calendar-event__content > div:not([class*="color-placeholder"]) {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* The custom Vue card is the visual booking, not its full-duration
+   FullCalendar anchor/main frame. Do not paint the positioning surface.
+   This is scoped to recognised custom timed cards, so standard and monthly
+   FullCalendar cards retain their existing status colours. */
+body.aacps-compact-layout .fc-timegrid-event.aacps-custom-card-surface:is(.aacpsc-status-coloured, .aacps-status-coloured),
+body.aacps-compact-layout .fc-timegrid-event.aacps-custom-card-surface:is(.aacpsc-status-coloured, .aacps-status-coloured) :is(
+    .fc-event-main,
+    .fc-event-main-frame,
+    .amd-calendar-event-wrapper,
+    .amd-calendar-event__wrapper,
+    .amd-calendar-event__content,
+    .am-calendar-event-wrapper,
+    .am-calendar-event__wrapper,
+    .am-calendar-event__content
+) {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+}
+
+/* Keep the status fill and border on the actual native card. Let Amelia
+   determine its natural height and preserve the surrounding calendar's
+   position, click handlers, and resizing geometry. */
+body.aacps-compact-layout .fc-timegrid-event.aacps-custom-card-surface:is(.aacpsc-status-coloured, .aacps-status-coloured) :is(.amd-calendar-event, .am-calendar-event) {
+    background: var(--aacpsc-color, var(--aacps-color)) !important;
+    background-color: var(--aacpsc-color, var(--aacps-color)) !important;
+    border-color: var(--aacpsc-color, var(--aacps-color)) !important;
+    color: #fff !important;
+}
+
+/* Keep the full-height outer event and its resizer. Explicitly stop the
+   native card and its wrappers from inheriting the duration height. */
+body.aacps-compact-layout .fc-timegrid-event.aacps-custom-card-surface.aacps-compact-event :is(
+    .fc-event-main,
+    .fc-event-main-frame,
+    .amd-calendar-event-wrapper,
+    .amd-calendar-event__wrapper,
+    .amd-calendar-event,
+    .amd-calendar-event__content,
+    .am-calendar-event-wrapper,
+    .am-calendar-event__wrapper,
+    .am-calendar-event,
+    .am-calendar-event__content
+) {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+}
+body.aacps-compact-layout .fc-timegrid-event.aacps-custom-card-surface.aacps-compact-event :is(
+    .amd-calendar-event-wrapper,
+    .amd-calendar-event__wrapper,
+    .amd-calendar-event,
+    .am-calendar-event-wrapper,
+    .am-calendar-event__wrapper,
+    .am-calendar-event
+) {
+    flex: 0 0 auto !important;
+    align-self: flex-start;
+    width: 100%;
+    box-sizing: border-box;
+}
+body.aacps-compact-layout .fc-timegrid-event.aacps-custom-card-surface.aacps-compact-event :is(.amd-calendar-event, .am-calendar-event) {
+    border-radius: 4px;
+}
+
+/* Move only the linked native tooltip, preserving Popper's own transform. */
+body.aacps-compact-layout .aacps-compact-tooltip {
+    translate: 0 var(--aacps-tooltip-shift, 0px) !important;
+}
